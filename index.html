@@ -153,17 +153,17 @@
     </div>
   </section>
 
-  <!-- ================= 2. ЭКРАН: ВЫЗОВ ЛАБОРАТОРИИ И КАЛЬКУЛЯТОР РЕФАКЦИИ ================= -->
+  <!-- ================= 2. ЭКРАН: ВЫЗОВ ЛАБОРАТОРИИ И КАЛЬКУЛЯТОР ================= -->
   <section id="screen-lab-request" class="screen p-4 bg-white min-h-[calc(100vh-60px)]">
     <button onclick="goToScreen('screen-mills')" class="text-gray-400 hover:text-gray-700 mb-4 flex items-center gap-1 text-sm font-medium">
       <i data-lucide="arrow-left" class="w-4 h-4"></i> Назад к мельницам
     </button>
 
-    <h2 class="text-xl font-bold text-gray-900 mb-1">Заявка на экспресс-анализ (с токовой пробой)</h2>
+    <h2 class="text-xl font-bold text-gray-900 mb-1">Заявка на экспресс-анализ</h2>
     <p class="text-xs text-gray-500 mb-4">Лаборант выезжает на ток (мин. партия от 50 т)</p>
 
     <div class="bg-brand-50 border border-brand-500/20 rounded-2xl p-4 mb-4">
-      <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (Белые расчеты / ЭСФ)</div>
+      <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (ЭСФ / Белый расчет)</div>
       <div id="selected-mill-title" class="text-base font-bold text-gray-900">ТОО «Аруана-2010»</div>
       <div id="selected-crop-title" class="text-xs text-gray-600 font-medium">Пшеница 3 класс • 92 000 ₸/т</div>
     </div>
@@ -178,7 +178,7 @@
         </div>
         
         <div>
-          <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Название хозяйства / КХ</label>
+          <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Название хозяйства / ФИО</label>
           <input type="text" id="farmer-name-input" placeholder="КХ «Тимирязевское»" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500">
         </div>
 
@@ -188,41 +188,47 @@
         </div>
       </div>
 
-      <!-- Ввод физ. объема и калькулятор рефакции -->
-      <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-3">
+      <!-- Блок объема с кнопками выбора тонн -->
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Объём партии (тонн)</label>
+        <div class="grid grid-cols-4 gap-2 mb-2">
+          <button onclick="setVolume(30)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">30 т</button>
+          <button onclick="setVolume(60)" class="vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500">60 т</button>
+          <button onclick="setVolume(120)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">120 т</button>
+          <button onclick="setVolume(300)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">300 т</button>
+        </div>
+        <input type="number" id="volume-input" value="60" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-bold text-gray-900 outline-none focus:bg-white focus:border-brand-500">
+      </div>
+
+      <!-- Параметры влажности и сорности для рефакции -->
+      <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
         <div>
-          <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Физический объём партии (тонн)</label>
-          <input type="number" id="volume-input" value="60" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white font-bold text-gray-900 outline-none focus:border-brand-500">
+          <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Влажность партии (%)</label>
+          <input type="number" step="0.1" id="ref-moisture" value="14.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none">
         </div>
+        <div>
+          <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Сорность партии (%)</label>
+          <input type="number" step="0.1" id="ref-trash" value="2.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none">
+        </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Влажность партии (%)</label>
-            <input type="number" step="0.1" id="ref-moisture" value="14.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2 rounded-xl text-xs font-bold bg-white outline-none">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Сорность партии (%)</label>
-            <input type="number" step="0.1" id="ref-trash" value="2.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2 rounded-xl text-xs font-bold bg-white outline-none">
-          </div>
+      <!-- Черный блок расчета финансовой сделки -->
+      <div class="bg-gray-900 text-white rounded-2xl p-4 space-y-2 shadow-lg">
+        <div class="text-xs text-gray-400 font-medium">Расчёт финансовой сделки:</div>
+        <div class="flex justify-between items-center text-xs text-gray-300 pb-1 border-b border-gray-800">
+          <span>Зачётный вес с усушкой:</span>
+          <span id="calc-net-tons" class="font-bold text-white">58.8 т</span>
         </div>
-
-        <!-- Результат рефакции -->
-        <div class="bg-white p-3 rounded-xl border border-emerald-500/30 space-y-1">
-          <div class="flex justify-between text-xs text-gray-500">
-            <span>Зачётный вес с усушкой:</span>
-            <span id="calc-net-tons" class="font-bold text-gray-900">58.8 т</span>
-          </div>
-          <div class="flex justify-between items-center text-sm pt-1 border-t border-gray-100">
-            <span class="text-gray-700 font-bold">Итого к выплате (чистыми):</span>
-            <span id="calc-farmer-payout" class="font-black text-emerald-600 text-base">5 409 600 ₸</span>
-          </div>
-          <div class="text-[10px] text-amber-600 font-medium">⚠️ Рефакция учтена (база: влаж 14%, сор 2%)</div>
+        <div class="flex justify-between items-center text-sm pt-1">
+          <span class="text-gray-300">Выплата фермеру:</span>
+          <span id="calc-farmer-payout" class="font-extrabold text-emerald-400 text-base">5 409 600 ₸</span>
         </div>
+        <div class="text-[10px] text-amber-400 font-medium pt-1">⚠️ Рефакция учтена (база: влаж 14%, сор 2%)</div>
       </div>
 
       <div>
         <div class="flex justify-between items-center mb-2">
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Локация тока или поля (Сарыкольский р-н)</label>
+          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Локация тока или поля</label>
           <button onclick="getGPSLocation()" class="text-xs font-bold text-brand-500 flex items-center gap-1">
             <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> По GPS
           </button>
@@ -236,7 +242,7 @@
     </button>
   </section>
 
-  <!-- ================= 3. ЭКРАН: СПИСОК ЗАЯВОК И СТАТУСЫ ================= -->
+  <!-- ================= 3. ЭКРАН: СПИСОК ЗАЯВОК ================= -->
   <section id="screen-orders" class="screen">
     <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30">
       <h2 class="text-xl font-bold text-gray-900">Мои заявки</h2>
@@ -268,7 +274,7 @@
 
     <div id="lab-orders-list" class="p-4 space-y-3"></div>
 
-    <!-- Модалка лаборанта (Ввод параметров + Запах / Полынь) -->
+    <!-- Модалка лаборанта -->
     <div id="lab-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
       <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl my-8 max-h-[85vh] overflow-y-auto">
         <div class="flex justify-between items-center">
@@ -298,7 +304,7 @@
           </div>
         </div>
 
-        <!-- Жесткая защита от полыни и претензий задним числом -->
+        <!-- Защита от полыни -->
         <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl space-y-2">
           <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
             <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700"></i> Проверка на органолептику и запах
@@ -386,7 +392,7 @@
     </div>
   </section>
 
-  <!-- ================= 6. МОДАЛЬНОЕ ОКНО: ПАСПОРТ КАЧЕСТВА (ЮРИДИЧЕСКИЙ ДОКУМЕНТ) ================= -->
+  <!-- ================= 6. МОДАЛЬНОЕ ОКНО: ПАСПОРТ КАЧЕСТВА ================= -->
   <div id="passport-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
     <div id="passport-print-modal" class="bg-white w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl relative border-2 border-brand-500/20 my-8 max-h-[85vh] overflow-y-auto">
       
@@ -705,7 +711,6 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // Онлайн погода
     async function fetchLiveWeather() {
       const regionKey = document.getElementById('weather-region-select').value;
       const coords = REGION_COORDINATES[regionKey] || REGION_COORDINATES.Kostanay;
@@ -746,13 +751,24 @@
       }
     }
 
-    // Калькулятор рефакции (усушка и сорность)
+    function setVolume(vol) {
+      document.getElementById('volume-input').value = vol;
+
+      document.querySelectorAll('.vol-btn').forEach(btn => {
+        btn.className = 'vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700';
+        if (parseInt(btn.innerText) === vol) {
+          btn.className = 'vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500';
+        }
+      });
+
+      calculateRefractionDeal();
+    }
+
     function calculateRefractionDeal() {
       const physicalTons = parseFloat(document.getElementById('volume-input').value) || 0;
       const moisture = parseFloat(document.getElementById('ref-moisture').value) || 14.0;
       const trash = parseFloat(document.getElementById('ref-trash').value) || 2.0;
 
-      // Базовые кондиции ГОСТ (влажность 14%, сорность 2%)
       const baseMoisture = 14.0;
       const baseTrash = 2.0;
 
@@ -915,7 +931,7 @@
       currentPricePerTon = price;
       document.getElementById('selected-mill-title').innerText = name;
       document.getElementById('selected-crop-title').innerText = `${crop} • ${price.toLocaleString('ru-RU')} ₸/т`;
-      calculateRefractionDeal();
+      setVolume(60);
       goToScreen('screen-lab-request');
     }
 
@@ -965,7 +981,7 @@
 
       ordersList.unshift(newOrder);
       if (tg) tg.HapticFeedback.notificationOccurred('success');
-      alert(`Заявка ${newId} создана! Лаборант выехал на ток для фиксации проб (защита от полыни активна).`);
+      alert(`Заявка ${newId} создана! Лаборант выехал на ток для фиксации проб.`);
       goToScreen('screen-orders');
     }
 
@@ -986,7 +1002,7 @@
           passportHTML = `
             <div class="bg-brand-50/60 border border-brand-500/20 rounded-xl p-3 space-y-2 mt-2">
               <div class="text-xs font-bold text-brand-700 flex items-center gap-1">
-                <i data-lucide="shield-check" class="w-4 h-4"></i> Цифровой паспорт (Без права срезки цен):
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Цифровой паспорт:
               </div>
               <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="openPassportModal('${ord.id}')" class="bg-brand-500 hover:bg-brand-600 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1">
