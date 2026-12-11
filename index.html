@@ -68,19 +68,22 @@
 </head>
 <body class="text-gray-900 pb-24">
 
-  <!-- ================= ВЕРХНЯЯ Шапка ================= -->
+  <!-- ================= ВЕРХНЯЯ ШАПКА ================= -->
   <header class="bg-white border-b border-gray-100 px-4 py-3 sticky top-0 z-40 flex items-center justify-between shadow-sm">
     <div class="flex items-center gap-2">
       <div class="w-9 h-9 bg-brand-50 rounded-2xl flex items-center justify-center shadow-sm">
         <i data-lucide="sprout" class="w-5 h-5 text-brand-500"></i>
       </div>
       <div>
-        <h1 class="text-sm font-extrabold text-gray-900 leading-tight">ЗЕРНО.ФЕРМЕР</h1>
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-sm font-extrabold text-gray-900 leading-tight">ЗЕРНО.ФЕРМЕР</h1>
+          <span id="db-status-dot" title="Статус подключения к базе" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        </div>
         <p id="header-user-badge" class="text-[10px] text-gray-400 font-medium">Костанайская область (Сарыколь / Костанай)</p>
       </div>
     </div>
 
-    <!-- Режим просмотра (роли) -->
+    <!-- Режим просмотра (демо-переключатель ролей) -->
     <select id="role-selector" onchange="switchAppRole(this.value)" class="bg-gray-100 text-gray-600 text-[11px] font-bold py-1.5 px-2.5 rounded-xl outline-none">
       <option value="farmer">🌾 Фермер</option>
       <option value="lab">🧪 Лаборант</option>
@@ -91,8 +94,8 @@
   <!-- ================= 1. ЭКРАН: МЕЛЬНИЦЫ, ПОГОДА И СОРТИРОВКА ================= -->
   <section id="screen-mills" class="screen active">
     <div class="bg-white p-4 border-b border-gray-100 shadow-sm sticky top-[53px] z-30 space-y-3">
-      
-      <!-- ☀️ Агро-метеовиджет Live -->
+
+      <!-- Агро-метеовиджет Live -->
       <div class="bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between">
         <div class="space-y-1 w-full">
           <div class="flex items-center justify-between">
@@ -100,7 +103,7 @@
               <i data-lucide="sun" class="w-4 h-4 text-amber-300"></i>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-100">Агропогода Live</span>
             </div>
-            
+
             <select id="weather-region-select" onchange="fetchLiveWeather()" class="weather-select text-[11px] font-bold px-2.5 py-1 rounded-xl outline-none cursor-pointer">
               <option value="Kostanay">📍 г. Костанай</option>
               <option value="Sarykol">📍 Сарыкольский р-н</option>
@@ -119,7 +122,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-gray-900">Закупка зерна</h2>
-          <p class="text-[11px] text-gray-500">Прямые цены за вычетом комиссии • Защита от полыни</p>
+          <p class="text-[11px] text-gray-500">Прямые цены за вычетом комиссии • Фиксация качества на току</p>
         </div>
         <button onclick="fetchRealMills()" class="p-2 bg-brand-50 rounded-xl text-brand-500 active:rotate-180 transition-transform">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -163,7 +166,7 @@
     <p class="text-xs text-gray-500 mb-4">Лаборант выезжает на ток (мин. партия от 50 т)</p>
 
     <div class="bg-brand-50 border border-brand-500/20 rounded-2xl p-4 mb-4">
-      <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (ЭСФ / Белый расчет)</div>
+      <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (Белый расчет / ЭСФ)</div>
       <div id="selected-mill-title" class="text-base font-bold text-gray-900">ТОО «Аруана-2010»</div>
       <div id="selected-crop-title" class="text-xs text-gray-600 font-medium">Пшеница 3 класс • 92 000 ₸/т</div>
     </div>
@@ -172,11 +175,11 @@
       <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-3">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Данные фермера</span>
-          <button onclick="requestTelegramContact()" id="share-contact-btn" class="text-[11px] font-bold text-brand-500 bg-brand-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
+          <button type="button" onclick="requestTelegramContact()" id="share-contact-btn" class="text-[11px] font-bold text-brand-500 bg-brand-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
             <i data-lucide="phone-call" class="w-3 h-3"></i> Поделиться контактом
           </button>
         </div>
-        
+
         <div>
           <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Название хозяйства / ФИО</label>
           <input type="text" id="farmer-name-input" placeholder="КХ «Тимирязевское»" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500">
@@ -184,23 +187,23 @@
 
         <div>
           <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Номер телефона</label>
-          <input type="text" id="farmer-phone-input" placeholder="+7 (705) 000-00-00" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500">
+          <input type="tel" id="farmer-phone-input" placeholder="+7 (705) 000-00-00" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500">
         </div>
       </div>
 
-      <!-- Блок объема с кнопками выбора тонн -->
+      <!-- Блок объема -->
       <div>
         <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Объём партии (тонн)</label>
         <div class="grid grid-cols-4 gap-2 mb-2">
-          <button onclick="setVolume(30)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">30 т</button>
-          <button onclick="setVolume(60)" class="vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500">60 т</button>
-          <button onclick="setVolume(120)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">120 т</button>
-          <button onclick="setVolume(300)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">300 т</button>
+          <button type="button" onclick="setVolume(30)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">30 т</button>
+          <button type="button" onclick="setVolume(60)" class="vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500">60 т</button>
+          <button type="button" onclick="setVolume(120)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">120 т</button>
+          <button type="button" onclick="setVolume(300)" class="vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">300 т</button>
         </div>
         <input type="number" id="volume-input" value="60" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-bold text-gray-900 outline-none focus:bg-white focus:border-brand-500">
       </div>
 
-      <!-- Параметры влажности и сорности для рефакции -->
+      <!-- Влажность и сорность -->
       <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
         <div>
           <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Влажность партии (%)</label>
@@ -212,16 +215,16 @@
         </div>
       </div>
 
-      <!-- Черный блок расчета финансовой сделки -->
+      <!-- Расчет сделки -->
       <div class="bg-gray-900 text-white rounded-2xl p-4 space-y-2 shadow-lg">
-        <div class="text-xs text-gray-400 font-medium">Расчёт финансовой сделки:</div>
+        <div class="text-xs text-gray-400 font-medium">Предварительный расчёт сделки:</div>
         <div class="flex justify-between items-center text-xs text-gray-300 pb-1 border-b border-gray-800">
           <span>Зачётный вес с усушкой:</span>
-          <span id="calc-net-tons" class="font-bold text-white">58.8 т</span>
+          <span id="calc-net-tons" class="font-bold text-white">60 т</span>
         </div>
         <div class="flex justify-between items-center text-sm pt-1">
           <span class="text-gray-300">Выплата фермеру:</span>
-          <span id="calc-farmer-payout" class="font-extrabold text-emerald-400 text-base">5 409 600 ₸</span>
+          <span id="calc-farmer-payout" class="font-extrabold text-emerald-400 text-base">5 520 000 ₸</span>
         </div>
         <div class="text-[10px] text-amber-400 font-medium pt-1">⚠️ Рефакция учтена (база: влаж 14%, сор 2%)</div>
       </div>
@@ -229,7 +232,7 @@
       <div>
         <div class="flex justify-between items-center mb-2">
           <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Локация тока или поля</label>
-          <button onclick="getGPSLocation()" class="text-xs font-bold text-brand-500 flex items-center gap-1">
+          <button type="button" onclick="getGPSLocation()" class="text-xs font-bold text-brand-500 flex items-center gap-1">
             <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> По GPS
           </button>
         </div>
@@ -237,16 +240,21 @@
       </div>
     </div>
 
-    <button onclick="submitLabRequest()" class="w-full bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold py-4 rounded-2xl shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2">
+    <button id="submit-request-btn" onclick="submitLabRequest()" class="w-full bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold py-4 rounded-2xl shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2">
       <i data-lucide="navigation" class="w-5 h-5"></i> Подтвердить заявку и зафиксировать условия
     </button>
   </section>
 
   <!-- ================= 3. ЭКРАН: СПИСОК ЗАЯВОК ================= -->
   <section id="screen-orders" class="screen">
-    <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30">
-      <h2 class="text-xl font-bold text-gray-900">Мои заявки</h2>
-      <p class="text-xs text-gray-500">Юридическая точка невозврата и Цифровые паспорта</p>
+    <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30 flex justify-between items-center">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Мои заявки</h2>
+        <p class="text-xs text-gray-500">Акты отбора проб и цифровые паспорта партий</p>
+      </div>
+      <button onclick="fetchOrders()" class="p-2 bg-gray-100 rounded-xl text-gray-600">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      </button>
     </div>
 
     <div id="farmer-orders-list" class="p-4 space-y-3"></div>
@@ -316,18 +324,18 @@
             </label>
             <label class="flex items-center gap-2 cursor-pointer font-medium">
               <input type="checkbox" id="check-wormwood" checked class="w-4 h-4 rounded text-brand-600">
-              Примесь полыни и сорных травы отсутствует / в норме ГОСТ
+              Примесь полыни и сорных трав отсутствует / в норме ГОСТ
             </label>
           </div>
           <p class="text-[10px] text-amber-700 leading-tight pt-1">
-            📌 После подписания этого паспорта лаборантом мельница не имеет права срезать миллионы за «полынь» на весовой.
+            📌 Акт фиксирует состояние партии на току до отгрузки, исключая необоснованные претензии по запаху на приёмке.
           </p>
         </div>
 
         <div class="flex gap-2 pt-2">
           <button onclick="closeLabModal()" class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Отмена</button>
           <button onclick="saveLabPassport()" class="w-2/3 bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-brand-500/25">
-            ✅ Подписать паспорт и ЭТТН
+            ✅ Подписать акт и паспорт
           </button>
         </div>
       </div>
@@ -340,7 +348,7 @@
       <div class="flex justify-between items-center">
         <div>
           <h2 class="text-lg font-bold text-gray-900">🏭 Весовая Мельницы</h2>
-          <p class="text-xs text-gray-500">Приемка по цифровому паспорту (без права менять цену)</p>
+          <p class="text-xs text-gray-500">Приемка по цифровому паспорту и фиксированной цене</p>
         </div>
         <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
           <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span> КПП Весовая
@@ -369,15 +377,15 @@
 
         <div class="bg-gray-50 p-3 rounded-2xl border border-gray-100 space-y-3 text-xs">
           <div>
-            <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Фактический зачётный вес (тонн)</label>
-            <input type="number" step="0.1" id="mill-fact-weight" value="58.8" class="w-full border border-gray-200 p-2.5 rounded-xl text-sm font-bold bg-white outline-none">
+            <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Фактический зачётный вес с весов (тонн)</label>
+            <input type="number" step="0.1" id="mill-fact-weight" value="58.8" oninput="recalculateMillTotal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-sm font-bold bg-white outline-none focus:border-brand-500">
           </div>
           <div class="flex justify-between text-gray-600 pt-1 border-t border-gray-200">
             <span>Фиксация цены по договору:</span>
             <span id="mill-modal-price" class="font-extrabold text-brand-600">92 000 ₸/т</span>
           </div>
           <div class="flex justify-between text-gray-900 text-sm font-extrabold pt-1">
-            <span>Итого к выплате (с учетом рефакции):</span>
+            <span>Итого к выплате:</span>
             <span id="mill-modal-total" class="text-emerald-600">5 409 600 ₸</span>
           </div>
         </div>
@@ -385,27 +393,27 @@
         <div class="flex gap-2 pt-2">
           <button onclick="closeMillModal()" class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Отмена</button>
           <button onclick="confirmMillWeighing()" class="w-2/3 bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-brand-500/25">
-            💰 Закрыть сделку и выпустить ЭСФ
+            💰 Подтвердить вес и закрыть сделку
           </button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= 6. МОДАЛЬНОЕ ОКНО: ПАСПОРТ КАЧЕСТВА ================= -->
+  <!-- ================= 6. МОДАЛЬНОЕ ОКНО: ЦИФРОВОЙ ПАСПОРТ / АКТ ПРОБЫ ================= -->
   <div id="passport-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
     <div id="passport-print-modal" class="bg-white w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl relative border-2 border-brand-500/20 my-8 max-h-[85vh] overflow-y-auto">
-      
+
       <div class="flex justify-between items-start border-b border-gray-200 pb-4">
         <div>
           <div class="flex items-center gap-1.5 text-brand-600 font-extrabold text-base">
-            <i data-lucide="shield-check" class="w-5 h-5"></i> ЗЕРНО.ФЕРМЕР • ЦИФРОВОЙ ПАСПОРТ
+            <i data-lucide="shield-check" class="w-5 h-5"></i> ЗЕРНО.ФЕРМЕР • АКТ ПРОБЫ
           </div>
-          <p class="text-[11px] text-gray-500">Юридический документ невозврата (Защита от претензий)</p>
+          <p class="text-[11px] text-gray-500">Цифровой паспорт качества партии на току</p>
         </div>
         <div class="text-right">
           <span id="p-doc-id" class="text-xs font-extrabold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-lg">ПАСПОРТ</span>
-          <div id="p-date" class="text-[10px] text-gray-400 mt-1">16.10.2026</div>
+          <div id="p-date" class="text-[10px] text-gray-400 mt-1">11.12.2026</div>
         </div>
       </div>
 
@@ -455,44 +463,44 @@
       </div>
 
       <div class="bg-emerald-50 border border-emerald-300 p-3 rounded-xl text-xs text-emerald-900 font-medium">
-        ✅ <b>Органолептический контроль пройден:</b> посторонние запахи и полынь отсутствуют. Условия закупки зафиксированы неизменно.
+        ✅ <b>Органолептический контроль пройден:</b> посторонние запахи и примесь полыни отсутствуют. Условия закупки зафиксированы.
       </div>
 
       <div class="flex items-center justify-between pt-2 border-t border-gray-100">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 bg-brand-50 border border-brand-500/30 rounded-xl flex items-center justify-center text-brand-600 font-black text-xs text-center leading-tight">
-            ЭЦП ГОСТ
+          <div class="w-12 h-12 bg-brand-50 border border-brand-500/30 rounded-xl flex items-center justify-center text-brand-600 font-black text-[10px] text-center leading-tight">
+            АКТ ГОСТ
           </div>
           <div class="text-[10px] text-gray-500">
             <div>Лаборант: <b>Иванов С.П.</b></div>
-            <div class="text-brand-600 font-semibold">Подписано на току через eGov / Sigex</div>
+            <div class="text-brand-600 font-semibold">Зафиксировано в реестре ЗЕРНО.ФЕРМЕР</div>
           </div>
         </div>
-        <div class="w-14 h-14 bg-gray-900 rounded-xl p-1 flex items-center justify-center text-white text-[9px] text-center font-mono">
-          [QR CODE]
+        <div id="p-qr-code" class="w-14 h-14 bg-gray-900 rounded-xl p-1 flex items-center justify-center text-white text-[9px] text-center font-mono">
+          ORD-ID
         </div>
       </div>
 
       <div class="flex gap-2 pt-2 no-print">
         <button onclick="closePassportModal()" class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Закрыть</button>
         <button onclick="window.print()" class="w-2/3 bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-brand-500/25 flex items-center justify-center gap-1.5">
-          <i data-lucide="printer" class="w-4 h-4"></i> Печать паспорта
+          <i data-lucide="printer" class="w-4 h-4"></i> Печать / PDF
         </button>
       </div>
 
     </div>
   </div>
 
-  <!-- ================= 7. МОДАЛЬНОЕ ОКНО: ЭЛЕКТРОННАЯ ТТН ================= -->
+  <!-- ================= 7. МОДАЛЬНОЕ ОКНО: РЕЕСТР ОТГРУЗКИ (ЭТТН) ================= -->
   <div id="ttn-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-lg rounded-3xl p-6 space-y-4 shadow-2xl relative border-2 border-gray-900/10 my-8 max-h-[85vh] overflow-y-auto">
-      
+
       <div class="flex justify-between items-start border-b border-gray-200 pb-3">
         <div>
           <div class="flex items-center gap-1.5 text-gray-900 font-extrabold text-base">
-            <i data-lucide="truck" class="w-5 h-5 text-brand-600"></i> ТОВАРНО-ТРАНСПОРТНАЯ НАКЛАДНАЯ (ЭТТН)
+            <i data-lucide="truck" class="w-5 h-5 text-brand-600"></i> РЕЕСТР ОТГРУЗКИ / ЭТТН
           </div>
-          <p class="text-[11px] text-gray-500">Официальный документ для белого учета и ЭСФ</p>
+          <p class="text-[11px] text-gray-500">Данные рейса для весовой и оформления СНТ / ЭСФ</p>
         </div>
         <div class="text-right">
           <span id="ttn-id" class="text-xs font-extrabold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg">ЭТТН #9021</span>
@@ -514,8 +522,8 @@
           <span id="ttn-cargo" class="font-bold text-brand-600">-</span>
         </div>
         <div>
-          <span class="text-gray-400 text-[10px] uppercase font-bold block">Защита паспорта:</span>
-          <span id="ttn-passport-ref" class="font-bold text-emerald-600">Без претензий ✅</span>
+          <span class="text-gray-400 text-[10px] uppercase font-bold block">Статус пробы:</span>
+          <span id="ttn-passport-ref" class="font-bold text-emerald-600">Подтверждена ✅</span>
         </div>
         <div class="col-span-2 border-t border-gray-200 pt-2">
           <span class="text-gray-400 text-[10px] uppercase font-bold block">Маршрут доставки:</span>
@@ -528,24 +536,24 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] text-gray-400 block mb-0.5">Марка и гос. номер авто</label>
-            <input type="text" id="ttn-truck" value="КамАЗ (123 ABC 10)" class="w-full border border-gray-200 p-2 rounded-xl font-bold bg-white outline-none">
+            <input type="text" id="ttn-truck" value="КамАЗ (123 ABC 10)" class="w-full border border-gray-200 p-2 rounded-xl font-bold bg-white outline-none focus:border-brand-500">
           </div>
           <div>
             <label class="text-[10px] text-gray-400 block mb-0.5">ФИО водителя</label>
-            <input type="text" id="ttn-driver" value="Нурлан Султанов" class="w-full border border-gray-200 p-2 rounded-xl font-bold bg-white outline-none">
+            <input type="text" id="ttn-driver" value="Нурлан Султанов" class="w-full border border-gray-200 p-2 rounded-xl font-bold bg-white outline-none focus:border-brand-500">
           </div>
         </div>
       </div>
 
       <div class="flex items-center justify-between text-[11px] text-gray-500 pt-1">
-        <div>⚖️ Зачётный вес брутто: <b id="ttn-weight-val">58.8 т</b></div>
-        <div class="text-emerald-600 font-bold">Готово к выгрузке без пересчета</div>
+        <div>⚖️ Зачётный вес по паспорту: <b id="ttn-weight-val">58.8 т</b></div>
+        <div class="text-emerald-600 font-bold">Передано на весовую</div>
       </div>
 
       <div class="flex gap-2 pt-2">
         <button onclick="closeTtnModal()" class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Закрыть</button>
-        <button onclick="window.print()" class="w-2/3 bg-gray-900 hover:bg-black text-white font-bold py-3 rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5">
-          <i data-lucide="printer" class="w-4 h-4"></i> Показать весовщику (Печать ЭТТН)
+        <button onclick="saveTtnDetails()" class="w-2/3 bg-gray-900 hover:bg-black text-white font-bold py-3 rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Сохранить данные рейса
         </button>
       </div>
 
@@ -558,7 +566,7 @@
       <div class="flex justify-between items-center border-b border-gray-100 pb-3">
         <div>
           <h3 id="chart-mill-name" class="text-base font-extrabold text-gray-900">ТОО «Аруана-2010»</h3>
-          <p class="text-xs text-gray-500">Динамика закупочных цен за 30 дней</p>
+          <p id="chart-crop-subtitle" class="text-xs text-gray-500">Динамика закупочных цен за 30 дней</p>
         </div>
         <button onclick="closeChartModal()" class="w-8 h-8 bg-gray-100 text-gray-500 rounded-full flex items-center justify-center font-bold text-sm">✕</button>
       </div>
@@ -570,7 +578,7 @@
         </div>
         <div>
           <div class="text-[10px] text-gray-400 font-bold uppercase">Максимум</div>
-          <div id="stat-max" class="text-sm font-black text-emerald-600">94 500 ₸</div>
+          <div id="stat-max" class="text-sm font-black text-emerald-600">92 000 ₸</div>
         </div>
         <div>
           <div class="text-[10px] text-gray-400 font-bold uppercase">Минимум</div>
@@ -580,11 +588,11 @@
 
       <div class="bg-brand-50/40 p-4 rounded-2xl border border-brand-500/10 space-y-2">
         <div class="flex justify-between text-[11px] text-gray-500 font-medium">
-          <span id="chart-start-date">17 сен</span>
-          <span class="text-brand-600 font-bold">Пшеница 3 класс</span>
-          <span id="chart-end-date">Сегодня</span>
+          <span>30 дней назад</span>
+          <span id="chart-crop-badge" class="text-brand-600 font-bold">Пшеница 3 кл.</span>
+          <span>Сегодня</span>
         </div>
-        
+
         <div class="h-32 w-full flex items-end pt-2">
           <svg viewBox="0 0 300 100" class="w-full h-full overflow-visible">
             <defs>
@@ -593,15 +601,9 @@
                 <stop offset="100%" stop-color="#2d7d39" stop-opacity="0.0"/>
               </linearGradient>
             </defs>
-            <path id="svg-area" d="M0,80 Q75,30 150,50 T300,20 L300,100 L0,100 Z" fill="url(#grad)" />
-            <path id="svg-line" d="M0,80 Q75,30 150,50 T300,20" fill="none" stroke="#2d7d39" stroke-width="3" stroke-linecap="round" />
-            <g id="svg-dots" fill="#2d7d39" stroke="#ffffff" stroke-width="2">
-              <circle cx="0" cy="80" r="4"></circle>
-              <circle cx="75" cy="45" r="4"></circle>
-              <circle cx="150" cy="50" r="4"></circle>
-              <circle cx="225" cy="35" r="4"></circle>
-              <circle cx="300" cy="20" r="4"></circle>
-            </g>
+            <path id="svg-area" d="" fill="url(#grad)" />
+            <path id="svg-line" d="" fill="none" stroke="#2d7d39" stroke-width="3" stroke-linecap="round" />
+            <g id="svg-dots" fill="#2d7d39" stroke="#ffffff" stroke-width="2"></g>
           </svg>
         </div>
       </div>
@@ -636,10 +638,17 @@
     const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) { 
-      tg.expand(); 
-      tg.ready(); 
+    if (tg) {
+      tg.expand();
+      tg.ready();
     }
+
+    const FALLBACK_MILLS = [
+      { id: 1, name: 'ТОО «Аруана-2010»', location: 'г. Костанай, ул. Элеваторная, 1', crop: 'Пшеница 3 кл.', price: 92000, distanceKm: 12, speedBadge: '⚡ Экспресс (без очереди)', trendValue: '+2 000 ₸', trendType: 'up', history: [89000, 90000, 90500, 91200, 92000] },
+      { id: 2, name: 'ТОО «Romana-Milk»', location: 'г. Костанай, Промзона', crop: 'Пшеница 3 кл.', price: 91000, distanceKm: 18, speedBadge: '⏳ Очередь 2 авто', trendValue: '+1 500 ₸', trendType: 'up', history: [88000, 89500, 90000, 90200, 91000] },
+      { id: 3, name: 'ТОО «Сарыколь-Элеватор»', location: 'Сарыкольский р-н, п. Сарыколь', crop: 'Ячмень', price: 68000, distanceKm: 110, speedBadge: '⚡ Быстрая выгрузка', trendValue: '-1 000 ₸', trendType: 'down', history: [70000, 69500, 69000, 68500, 68000] },
+      { id: 4, name: 'ТОО «Baiterek Flour»', location: 'Федоровский р-н, п. Федоровка', crop: 'Пшеница 4 кл.', price: 81000, distanceKm: 85, speedBadge: '⚡ Приемка 24/7', trendValue: '+2 500 ₸', trendType: 'up', history: [77000, 78500, 79000, 80200, 81000] }
+    ];
 
     let allMillsData = [];
     let currentPricePerTon = 92000;
@@ -649,7 +658,8 @@
     let userProfile = {
       name: '',
       phone: '',
-      telegramId: ''
+      telegramId: '',
+      username: ''
     };
 
     const currentLabTech = {
@@ -673,12 +683,13 @@
         pricePerTon: 92000,
         volume: 60,
         netTons: 58.8,
+        factTons: null,
         farmer: 'КХ «Агро-Костанай»',
         phone: '+7 777 123 45 67',
         farmerTg: 'farmer_kst',
         location: 'с. Заречное, Ток №2',
-        status: 'IN_PROGRESS',
-        statusText: 'Лаборант в пути',
+        status: 'NEW',
+        statusText: 'Лаборант выехал на ток',
         time: '14:20',
         labTech: currentLabTech,
         passport: null,
@@ -691,12 +702,13 @@
         pricePerTon: 91000,
         volume: 120,
         netTons: 117.0,
+        factTons: null,
         farmer: 'Амирхан Аккузин',
         phone: '+7 705 555 33 22',
         farmerTg: 'amir_ak',
         location: 'Сарыкольский р-н, с. Тимирязевка',
         status: 'DONE',
-        statusText: 'Паспорт готов (Без претензий к полыни)',
+        statusText: 'Паспорт готов (Защита активна)',
         time: '11:10',
         labTech: currentLabTech,
         passport: { gluten: 25.5, moisture: 13.5, testweight: 765, trash: 1.5, smellOK: true, wormwoodOK: true },
@@ -706,15 +718,26 @@
 
     let activeModalOrderId = null;
     let activeMillOrderId = null;
+    let activeTtnOrderId = null;
 
     function updateIcons() {
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function setDbStatus(isOnline) {
+      const dot = document.getElementById('db-status-dot');
+      if (!dot) return;
+      dot.className = isOnline
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+      dot.title = isOnline ? 'Подключено к Supabase' : 'Локальный режим (нет таблиц в Supabase)';
+    }
+
+    // ================= ПОГОДА =================
     async function fetchLiveWeather() {
       const regionKey = document.getElementById('weather-region-select').value;
       const coords = REGION_COORDINATES[regionKey] || REGION_COORDINATES.Kostanay;
-      
+
       const descEl = document.getElementById('weather-desc');
       const statusEl = document.getElementById('weather-status');
 
@@ -751,6 +774,7 @@
       }
     }
 
+    // ================= КАЛЬКУЛЯТОР РЕФАКЦИИ =================
     function setVolume(vol) {
       document.getElementById('volume-input').value = vol;
 
@@ -772,34 +796,54 @@
       const baseMoisture = 14.0;
       const baseTrash = 2.0;
 
-      let moistureDiscount = moisture > baseMoisture ? (moisture - baseMoisture) * 1.2 : 0;
-      let trashDiscount = trash > baseTrash ? (trash - baseTrash) * 1.0 : 0;
+      const moistureDiscount = moisture > baseMoisture ? (moisture - baseMoisture) * 1.2 : 0;
+      const trashDiscount = trash > baseTrash ? (trash - baseTrash) * 1.0 : 0;
 
-      let totalDiscountPercent = moistureDiscount + trashDiscount;
+      const totalDiscountPercent = moistureDiscount + trashDiscount;
       let netTons = physicalTons * (1 - totalDiscountPercent / 100);
       netTons = Math.max(0, parseFloat(netTons.toFixed(2)));
 
-      let totalPayout = netTons * currentPricePerTon;
+      const totalPayout = netTons * currentPricePerTon;
 
       document.getElementById('calc-net-tons').innerText = `${netTons} т`;
       document.getElementById('calc-farmer-payout').innerText = `${Math.round(totalPayout).toLocaleString('ru-RU')} ₸`;
     }
 
+    // ================= TELEGRAM SDK =================
     function initTelegramUser() {
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const tgUser = tg.initDataUnsafe.user;
         userProfile.telegramId = tgUser.id;
-        
+        userProfile.username = tgUser.username || '';
+
         const defaultFullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Фермер';
         document.getElementById('header-user-badge').innerText = `ID: ${tgUser.id} • Костанай`;
         document.getElementById('farmer-name-input').value = defaultFullName;
         userProfile.name = defaultFullName;
       }
+
+      if (tg && tg.onEvent) {
+        tg.onEvent('contactRequested', (eventData) => {
+          if (eventData && eventData.status === 'sent' && eventData.responseUnsafe && eventData.responseUnsafe.contact) {
+            const phone = eventData.responseUnsafe.contact.phone_number;
+            if (phone) {
+              const formatted = phone.startsWith('+') ? phone : `+${phone}`;
+              document.getElementById('farmer-phone-input').value = formatted;
+              userProfile.phone = formatted;
+            }
+          }
+        });
+      }
     }
 
     function requestTelegramContact() {
       if (tg && tg.requestContact) {
-        tg.requestContact((success) => {});
+        tg.requestContact((accepted) => {
+          if (!accepted) {
+            const enteredPhone = prompt('Введите номер телефона фермера:', '+7 ');
+            if (enteredPhone) document.getElementById('farmer-phone-input').value = enteredPhone;
+          }
+        });
       } else {
         const enteredPhone = prompt('Введите номер телефона фермера:', '+7 ');
         if (enteredPhone) {
@@ -808,6 +852,7 @@
       }
     }
 
+    // ================= НАВИГАЦИЯ =================
     function goToScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
@@ -824,7 +869,7 @@
       }
       if (screenId === 'screen-lab-panel') renderLabOrders('ALL');
       if (screenId === 'screen-mill-panel') renderMillOrders('ALL');
-      
+
       updateIcons();
     }
 
@@ -834,18 +879,84 @@
       if (role === 'mill') goToScreen('screen-mill-panel');
     }
 
+    // ================= ЗАГРУЗКА МЕЛЬНИЦ (SUPABASE + FALLBACK) =================
     async function fetchRealMills() {
       const container = document.getElementById('mills-list');
       container.innerHTML = `<div class="text-center text-gray-400 py-8 text-sm">Загрузка мельниц из базы данных...</div>`;
 
-      allMillsData = [
-        { id: 1, name: 'ТОО «Аруана-2010»', location: 'г. Костанай, ул. Элеваторная, 1', crop: 'Пшеница 3 кл.', price: 92000, distanceKm: 12, speedBadge: '⚡ Экспресс (без очереди)', trendValue: '+2 000 ₸', trendType: 'up', history: [89000, 90000, 90500, 91200, 92000] },
-        { id: 2, name: 'ТОО «Romana-Milk»', location: 'г. Костанай, Промзона', crop: 'Пшеница 3 кл.', price: 91000, distanceKm: 18, speedBadge: '⏳ Очередь 2 авто', trendValue: '+1 500 ₸', trendType: 'up', history: [88000, 89500, 90000, 90200, 91000] },
-        { id: 3, name: 'ТОО «Сарыколь-Элеватор»', location: 'Сарыкольский р-н, п. Сарыколь', crop: 'Ячмень', price: 68000, distanceKm: 110, speedBadge: '⚡ Быстрая выгрузка', trendValue: '-1 000 ₸', trendType: 'down', history: [70000, 69500, 69000, 68500, 68000] },
-        { id: 4, name: 'ТОО «Baiterek Flour»', location: 'Федоровский р-н, п. Федоровка', crop: 'Пшеница 4 кл.', price: 81000, distanceKm: 85, speedBadge: '⚡ Приемка 24/7', trendValue: '+2 500 ₸', trendType: 'up', history: [77000, 78500, 79000, 80200, 81000] }
-      ];
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('mills')
+            .select('*')
+            .order('price', { ascending: false });
 
+          if (!error && data && data.length > 0) {
+            allMillsData = data.map(row => ({
+              id: row.id,
+              name: row.name,
+              location: row.location,
+              crop: row.crop,
+              price: Number(row.price),
+              distanceKm: row.distance_km || 15,
+              speedBadge: row.speed_badge || '⚡ Стандарт',
+              trendValue: row.trend_value || '0 ₸',
+              trendType: row.trend_type || 'up',
+              history: Array.isArray(row.history) && row.history.length > 0 ? row.history : [Number(row.price)]
+            }));
+            setDbStatus(true);
+            renderMills(allMillsData);
+            return;
+          }
+        } catch (err) {
+          console.warn('Supabase mills fallback:', err);
+        }
+      }
+
+      setDbStatus(false);
+      allMillsData = [...FALLBACK_MILLS];
       renderMills(allMillsData);
+    }
+
+    // ================= ЗАГРУЗКА ЗАЯВОК (SUPABASE + FALLBACK) =================
+    async function fetchOrders() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          if (data.length > 0) {
+            ordersList = data.map(row => ({
+              id: row.id,
+              mill: row.mill,
+              crop: row.crop,
+              pricePerTon: Number(row.price_per_ton),
+              volume: Number(row.volume),
+              netTons: Number(row.net_tons),
+              factTons: row.fact_tons ? Number(row.fact_tons) : null,
+              farmer: row.farmer,
+              phone: row.phone,
+              farmerTg: row.farmer_tg || '',
+              location: row.location,
+              status: row.status,
+              statusText: row.status_text,
+              time: row.time || '',
+              labTech: currentLabTech,
+              passport: row.passport || null,
+              ttn: row.ttn || { number: 9000, truck: 'Не указано', driver: 'Не указано' }
+            }));
+          }
+          setDbStatus(true);
+          renderFarmerOrders();
+          renderLabOrders('ALL');
+          renderMillOrders('ALL');
+        }
+      } catch (err) {
+        console.warn('Supabase orders fetch error:', err);
+      }
     }
 
     function sortMills(criteria, btn) {
@@ -854,7 +965,7 @@
       });
       btn.className = 'sort-btn active bg-gray-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1';
 
-      let sorted = [...allMillsData];
+      const sorted = [...allMillsData];
       if (criteria === 'price') sorted.sort((a, b) => b.price - a.price);
       if (criteria === 'distance') sorted.sort((a, b) => (a.distanceKm || 10) - (b.distanceKm || 10));
       if (criteria === 'speed') sorted.sort((a, b) => (b.speedBadge || '').localeCompare(a.speedBadge || ''));
@@ -890,11 +1001,11 @@
                     <i data-lucide="${trendIcon}" class="w-3 h-3"></i> ${mill.trendValue || '0 ₸'}
                   </span>
                 </div>
-                <button onclick="openChartModal('${mill.name}', ${mill.price})" class="text-[11px] font-semibold text-brand-600 hover:underline flex items-center gap-1 mt-1">
+                <button onclick="openChartModal(${mill.id})" class="text-[11px] font-semibold text-brand-600 hover:underline flex items-center gap-1 mt-1">
                   <i data-lucide="line-chart" class="w-3 h-3"></i> График цен (ЭСФ / Белый расчет)
                 </button>
               </div>
-              <button onclick="openRequestForm('${mill.name}', '${mill.crop}', ${mill.price})" class="bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md shadow-brand-500/25 transition-all">
+              <button onclick="openRequestForm('${mill.name.replace(/'/g, "\\'")}', '${mill.crop}', ${mill.price})" class="bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md shadow-brand-500/25 transition-all">
                 Продать зерно
               </button>
             </div>
@@ -904,9 +1015,38 @@
       updateIcons();
     }
 
-    function openChartModal(millName, currentPrice) {
-      document.getElementById('chart-mill-name').innerText = millName;
-      document.getElementById('stat-current').innerText = `${currentPrice.toLocaleString('ru-RU')} ₸`;
+    // ================= ДИНАМИЧЕСКИЙ ГРАФИК ЦЕН =================
+    function openChartModal(millId) {
+      const mill = allMillsData.find(m => m.id === millId);
+      if (!mill) return;
+
+      const history = mill.history && mill.history.length >= 2 ? mill.history : [mill.price, mill.price];
+      const maxPrice = Math.max(...history);
+      const minPrice = Math.min(...history);
+
+      document.getElementById('chart-mill-name').innerText = mill.name;
+      document.getElementById('chart-crop-badge').innerText = mill.crop;
+      document.getElementById('stat-current').innerText = `${mill.price.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('stat-max').innerText = `${maxPrice.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('stat-min').innerText = `${minPrice.toLocaleString('ru-RU')} ₸`;
+
+      // Расчёт координат SVG (ширина 300, высота от y=20 до y=85)
+      const range = maxPrice - minPrice || 1;
+      const points = history.map((val, idx) => {
+        const x = (idx / (history.length - 1)) * 300;
+        const y = 85 - ((val - minPrice) / range) * 65;
+        return { x: Math.round(x), y: Math.round(y) };
+      });
+
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+      const areaPath = `${linePath} L300,100 L0,100 Z`;
+
+      document.getElementById('svg-line').setAttribute('d', linePath);
+      document.getElementById('svg-area').setAttribute('d', areaPath);
+      document.getElementById('svg-dots').innerHTML = points
+        .map(p => `<circle cx="${p.x}" cy="${p.y}" r="4"></circle>`)
+        .join('');
+
       document.getElementById('chart-modal').classList.remove('hidden');
       updateIcons();
     }
@@ -945,17 +1085,18 @@
       }
     }
 
-    function submitLabRequest() {
-      const vol = parseFloat(document.getElementById('volume-input').value) || 60;
+    // ================= СОЗДАНИЕ ЗАЯВКИ =================
+    async function submitLabRequest() {
+      const vol = parseFloat(document.getElementById('volume-input').value) || 0;
       if (vol < 50) {
         alert('⚠️ Минимальная партия для выезда лаборанта на удаленный ток — 50 тонн.');
         return;
       }
 
       const netTons = parseFloat(document.getElementById('calc-net-tons').innerText) || vol;
-      const loc = document.getElementById('location-input').value || 'Ток №1';
-      const farmerName = document.getElementById('farmer-name-input').value || 'Фермер';
-      const farmerPhone = document.getElementById('farmer-phone-input').value || '+7 777 000 00 00';
+      const loc = document.getElementById('location-input').value.trim() || 'Ток №1';
+      const farmerName = document.getElementById('farmer-name-input').value.trim() || 'Фермер';
+      const farmerPhone = document.getElementById('farmer-phone-input').value.trim() || '+7 777 000 00 00';
 
       const newId = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
       const now = new Date();
@@ -968,8 +1109,10 @@
         pricePerTon: currentPricePerTon,
         volume: vol,
         netTons: netTons,
+        factTons: null,
         farmer: farmerName,
         phone: farmerPhone,
+        farmerTg: userProfile.username,
         location: loc,
         status: 'NEW',
         statusText: 'Лаборант выехал на ток',
@@ -979,12 +1122,40 @@
         ttn: { number: Math.floor(1000 + Math.random() * 9000), truck: 'КамАЗ (777 KST 10)', driver: 'Нурлан Султанов' }
       };
 
+      const btn = document.getElementById('submit-request-btn');
+      btn.disabled = true;
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('orders').insert([{
+            id: newOrder.id,
+            mill: newOrder.mill,
+            crop: newOrder.crop,
+            price_per_ton: newOrder.pricePerTon,
+            volume: newOrder.volume,
+            net_tons: newOrder.netTons,
+            farmer: newOrder.farmer,
+            phone: newOrder.phone,
+            farmer_tg: newOrder.farmerTg,
+            location: newOrder.location,
+            status: newOrder.status,
+            status_text: newOrder.statusText,
+            time: newOrder.time,
+            ttn: newOrder.ttn
+          }]);
+        } catch (err) {
+          console.warn('Insert order error:', err);
+        }
+      }
+
+      btn.disabled = false;
       ordersList.unshift(newOrder);
-      if (tg) tg.HapticFeedback.notificationOccurred('success');
-      alert(`Заявка ${newId} создана! Лаборант выехал на ток для фиксации проб.`);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      alert(`Заявка ${newId} создана! Лаборант назначен на выезд.`);
       goToScreen('screen-orders');
     }
 
+    // ================= РЕНДЕР ЗАЯВОК ФЕРМЕРА =================
     function renderFarmerOrders() {
       const container = document.getElementById('farmer-orders-list');
       if (ordersList.length === 0) {
@@ -997,19 +1168,24 @@
         if (ord.status === 'DONE' || ord.status === 'PAID') badgeStyle = 'bg-brand-50 text-brand-500';
         if (ord.status === 'NEW') badgeStyle = 'bg-blue-100 text-blue-700';
 
+        const finalWeight = ord.factTons || ord.netTons;
+        const payoutInfo = ord.status === 'PAID'
+          ? `<div class="text-emerald-600 font-bold">Выплачено: ${Math.round(finalWeight * ord.pricePerTon).toLocaleString('ru-RU')} ₸ (${finalWeight} т)</div>`
+          : '';
+
         let passportHTML = '';
         if (ord.passport) {
           passportHTML = `
             <div class="bg-brand-50/60 border border-brand-500/20 rounded-xl p-3 space-y-2 mt-2">
               <div class="text-xs font-bold text-brand-700 flex items-center gap-1">
-                <i data-lucide="shield-check" class="w-4 h-4"></i> Цифровой паспорт:
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Цифровой паспорт партии:
               </div>
               <div class="grid grid-cols-2 gap-2 pt-1">
                 <button onclick="openPassportModal('${ord.id}')" class="bg-brand-500 hover:bg-brand-600 text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1">
-                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Паспорт качества
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Акт / Паспорт
                 </button>
                 <button onclick="openTtnModal('${ord.id}')" class="bg-gray-900 hover:bg-black text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1">
-                  <i data-lucide="truck" class="w-3.5 h-3.5"></i> Электронная ТТН
+                  <i data-lucide="truck" class="w-3.5 h-3.5"></i> Данные ЭТТН
                 </button>
               </div>
             </div>
@@ -1023,9 +1199,10 @@
               <span class="${badgeStyle} text-[10px] font-bold px-2.5 py-1 rounded-full">${ord.statusText}</span>
             </div>
             <div class="text-xs text-gray-500 space-y-1">
-              <div><b>Закупщик:</b> ${ord.mill}</div>
+              <div><b>Закупщик:</b> ${ord.mill} (${ord.crop})</div>
               <div><b>Объем (физ / зачет):</b> ${ord.volume} т / <b class="text-brand-600">${ord.netTons} т</b></div>
               <div><b>Локация:</b> ${ord.location}</div>
+              ${payoutInfo}
             </div>
             ${passportHTML}
           </div>
@@ -1034,6 +1211,7 @@
       updateIcons();
     }
 
+    // ================= ЛАБОРАНТ =================
     function renderLabOrders(filter) {
       const container = document.getElementById('lab-orders-list');
       let filtered = ordersList;
@@ -1046,9 +1224,9 @@
       }
 
       container.innerHTML = filtered.map(ord => {
-        let actionBtn = ord.status === 'NEW' 
+        const actionBtn = ord.status === 'NEW' || ord.status === 'IN_PROGRESS'
           ? `<button onclick="openLabModal('${ord.id}')" class="w-full bg-brand-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Провести анализ и зафиксировать запах</button>`
-          : `<div class="text-[11px] text-brand-600 font-semibold bg-brand-50 p-2 rounded-xl text-center">✅ Защита активирована, паспорт передан на весовую</div>`;
+          : `<div class="text-[11px] text-brand-600 font-semibold bg-brand-50 p-2 rounded-xl text-center">✅ Паспорт подписан и передан на весовую</div>`;
 
         return `
           <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
@@ -1060,7 +1238,7 @@
               <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2.5 py-1 rounded-full">${ord.statusText}</span>
             </div>
             <div class="bg-gray-50 p-2.5 rounded-xl text-xs text-gray-600 space-y-1">
-              <div>👤 <b>Фермер:</b> ${ord.farmer}</div>
+              <div>👤 <b>Фермер:</b> ${ord.farmer} (${ord.phone})</div>
               <div>📍 <b>Локация:</b> ${ord.location}</div>
               <div>🌾 <b>Партия:</b> ${ord.netTons} т зачётных (${ord.crop})</div>
             </div>
@@ -1071,6 +1249,64 @@
       updateIcons();
     }
 
+    function openLabModal(orderId) {
+      activeModalOrderId = orderId;
+      const ord = ordersList.find(o => o.id === orderId);
+      if (ord) {
+        document.getElementById('modal-order-id').innerText = `Замер тока #${ord.id}`;
+        document.getElementById('modal-order-sub').innerText = `${ord.mill} • ${ord.netTons} т (${ord.crop})`;
+        document.getElementById('lab-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeLabModal() {
+      document.getElementById('lab-modal').classList.add('hidden');
+      activeModalOrderId = null;
+    }
+
+    async function saveLabPassport() {
+      if (!activeModalOrderId) return;
+      const ord = ordersList.find(o => o.id === activeModalOrderId);
+      if (!ord) return;
+
+      const smellOK = document.getElementById('check-smell').checked;
+      const wormwoodOK = document.getElementById('check-wormwood').checked;
+
+      if (!smellOK || !wormwoodOK) {
+        alert('⚠️ Обнаружен посторонний запах или полынь! Партия требует подработки на току.');
+        return;
+      }
+
+      ord.passport = {
+        gluten: parseFloat(document.getElementById('lab-gluten').value) || 25.0,
+        moisture: parseFloat(document.getElementById('lab-moisture').value) || 13.0,
+        testweight: parseInt(document.getElementById('lab-testweight').value) || 760,
+        trash: parseFloat(document.getElementById('lab-trash').value) || 1.5,
+        smellOK,
+        wormwoodOK
+      };
+      ord.status = 'DONE';
+      ord.statusText = 'Паспорт готов (Защита активна)';
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('orders').update({
+            passport: ord.passport,
+            status: ord.status,
+            status_text: ord.statusText
+          }).eq('id', ord.id);
+        } catch (err) {
+          console.warn('Update lab passport error:', err);
+        }
+      }
+
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      closeLabModal();
+      renderLabOrders('ALL');
+      alert('Акт отбора пробы и цифровой паспорт подписаны!');
+    }
+
+    // ================= ВЕСОВАЯ МЕЛЬНИЦЫ =================
     function renderMillOrders(filter) {
       const container = document.getElementById('mill-orders-list');
       let filtered = ordersList;
@@ -1083,23 +1319,24 @@
       }
 
       container.innerHTML = filtered.map(ord => {
-        let actionBtn = ord.status === 'PAID'
-          ? `<div class="text-xs text-emerald-700 font-bold bg-emerald-50 p-2 rounded-xl text-center">💸 Оплачено • ЭСФ выписана (${(ord.netTons * ord.pricePerTon).toLocaleString('ru-RU')} ₸)</div>`
-          : `<button onclick="openMillModal('${ord.id}')" class="w-full bg-brand-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Взвесить без права снижения цены</button>`;
+        const weight = ord.factTons || ord.netTons;
+        const actionBtn = ord.status === 'PAID'
+          ? `<div class="text-xs text-emerald-700 font-bold bg-emerald-50 p-2 rounded-xl text-center">💸 Оплачено • ${weight} т × ${ord.pricePerTon.toLocaleString('ru-RU')} ₸ = ${Math.round(weight * ord.pricePerTon).toLocaleString('ru-RU')} ₸</div>`
+          : `<button onclick="openMillModal('${ord.id}')" class="w-full bg-brand-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Взвесить и закрыть по фиксированной цене</button>`;
 
         return `
           <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="font-extrabold text-sm text-gray-900">Заявка #${ord.id} (${ord.mill})</h3>
-                <div class="text-xs text-gray-500">Водитель: <b>${ord.ttn?.driver || 'Нурлан'}</b> (${ord.ttn?.truck || 'КамАЗ'})</div>
+                <div class="text-xs text-gray-500">Водитель: <b>${ord.ttn?.driver || 'Не указан'}</b> (${ord.ttn?.truck || 'Авто'})</div>
               </div>
               <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full">${ord.statusText}</span>
             </div>
             <div class="bg-gray-50 p-2.5 rounded-xl text-xs text-gray-700 space-y-1">
               <div>👤 <b>Фермер:</b> ${ord.farmer} (${ord.phone})</div>
-              <div>⚖️ <b>Зачётный вес:</b> ${ord.netTons} т (${ord.crop})</div>
-              <div class="text-emerald-700 font-semibold">🛡 Паспорт токового контроля: Полыни нет, закупка по фикс. цене</div>
+              <div>⚖️ <b>Зачётный вес по паспорту:</b> ${ord.netTons} т (${ord.crop})</div>
+              <div class="text-emerald-700 font-semibold">🛡 Акт токового контроля: Полыни нет, цена ${ord.pricePerTon.toLocaleString('ru-RU')} ₸/т</div>
             </div>
             ${actionBtn}
           </div>
@@ -1120,62 +1357,27 @@
       renderMillOrders(filter);
     }
 
-    function openLabModal(orderId) {
-      activeModalOrderId = orderId;
-      const ord = ordersList.find(o => o.id === orderId);
-      if (ord) {
-        document.getElementById('modal-order-id').innerText = `Замер тока #${ord.id}`;
-        document.getElementById('modal-order-sub').innerText = `${ord.mill} • ${ord.netTons} т (${ord.crop})`;
-        document.getElementById('lab-modal').classList.remove('hidden');
-      }
-    }
-
-    function closeLabModal() {
-      document.getElementById('lab-modal').classList.add('hidden');
-      activeModalOrderId = null;
-    }
-
-    function saveLabPassport() {
-      if (!activeModalOrderId) return;
-      const ord = ordersList.find(o => o.id === activeModalOrderId);
-      if (ord) {
-        const smellOK = document.getElementById('check-smell').checked;
-        const wormwoodOK = document.getElementById('check-wormwood').checked;
-
-        if (!smellOK || !wormwoodOK) {
-          alert('⚠️ Обнаружен посторонний запах или полынь! Партия требует доработки на току.');
-          return;
-        }
-
-        ord.passport = {
-          gluten: parseFloat(document.getElementById('lab-gluten').value) || 25.0,
-          moisture: parseFloat(document.getElementById('lab-moisture').value) || 13.0,
-          testweight: parseInt(document.getElementById('lab-testweight').value) || 760,
-          trash: parseFloat(document.getElementById('lab-trash').value) || 1.5,
-          smellOK, wormwoodOK
-        };
-
-        ord.status = 'DONE';
-        ord.statusText = 'Паспорт готов (Защита активна)';
-
-        if (tg) tg.HapticFeedback.notificationOccurred('success');
-        closeLabModal();
-        renderLabOrders('ALL');
-        alert(`Паспорт качества и ЭТТН подписаны на току! Мельница не сможет оспорить чистоту зерна.`);
-      }
-    }
-
     function openMillModal(orderId) {
       activeMillOrderId = orderId;
       const ord = ordersList.find(o => o.id === orderId);
       if (ord) {
         document.getElementById('mill-modal-title').innerText = `Весовая • Заявка #${ord.id}`;
-        document.getElementById('mill-modal-sub').innerText = `${ord.farmer} • ${ord.netTons} т зачётных`;
-        document.getElementById('mill-fact-weight').value = ord.netTons;
+        document.getElementById('mill-modal-sub').innerText = `${ord.farmer} • заявлено ${ord.netTons} т`;
+        document.getElementById('mill-fact-weight').value = ord.factTons || ord.netTons;
         document.getElementById('mill-modal-price').innerText = `${ord.pricePerTon.toLocaleString('ru-RU')} ₸/т`;
-        document.getElementById('mill-modal-total').innerText = `${(ord.netTons * ord.pricePerTon).toLocaleString('ru-RU')} ₸`;
+        recalculateMillTotal();
         document.getElementById('mill-modal').classList.remove('hidden');
       }
+    }
+
+    function recalculateMillTotal() {
+      if (!activeMillOrderId) return;
+      const ord = ordersList.find(o => o.id === activeMillOrderId);
+      if (!ord) return;
+
+      const factWeight = parseFloat(document.getElementById('mill-fact-weight').value) || 0;
+      const total = Math.round(factWeight * ord.pricePerTon);
+      document.getElementById('mill-modal-total').innerText = `${total.toLocaleString('ru-RU')} ₸`;
     }
 
     function closeMillModal() {
@@ -1183,24 +1385,41 @@
       activeMillOrderId = null;
     }
 
-    function confirmMillWeighing() {
+    async function confirmMillWeighing() {
       if (!activeMillOrderId) return;
       const ord = ordersList.find(o => o.id === activeMillOrderId);
-      if (ord) {
-        ord.status = 'PAID';
-        ord.statusText = 'Сделка закрыта / Оплачено';
-        if (tg) tg.HapticFeedback.notificationOccurred('success');
-        closeMillModal();
-        renderMillOrders('ALL');
-        alert(`Сделка по заявке #${ord.id} закрыта без удержаний! Средства отправлены фермеру, ЭСФ сформирована.`);
+      if (!ord) return;
+
+      const factWeight = parseFloat(document.getElementById('mill-fact-weight').value) || ord.netTons;
+      ord.factTons = factWeight;
+      ord.status = 'PAID';
+      ord.statusText = 'Сделка закрыта / Оплачено';
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('orders').update({
+            fact_tons: ord.factTons,
+            status: ord.status,
+            status_text: ord.statusText
+          }).eq('id', ord.id);
+        } catch (err) {
+          console.warn('Update mill weighing error:', err);
+        }
       }
+
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      closeMillModal();
+      renderMillOrders('ALL');
+      alert(`Сделка #${ord.id} закрыта! Зачётный вес: ${factWeight} т. Сумма: ${Math.round(factWeight * ord.pricePerTon).toLocaleString('ru-RU')} ₸.`);
     }
 
+    // ================= ПАСПОРТ И ЭТТН =================
     function openPassportModal(orderId) {
       const ord = ordersList.find(o => o.id === orderId);
       if (!ord || !ord.passport) return;
 
       document.getElementById('p-doc-id').innerText = `ПАСПОРТ #${ord.id}`;
+      document.getElementById('p-qr-code').innerText = ord.id;
       document.getElementById('p-mill').innerText = ord.mill;
       document.getElementById('p-crop').innerText = ord.crop;
       document.getElementById('p-farmer').innerText = ord.farmer || 'Фермер';
@@ -1224,6 +1443,7 @@
       const ord = ordersList.find(o => o.id === orderId);
       if (!ord) return;
 
+      activeTtnOrderId = orderId;
       document.getElementById('ttn-id').innerText = `ЭТТН #${ord.ttn?.number || '9021'}`;
       document.getElementById('ttn-farmer').innerText = ord.farmer || 'Фермер';
       document.getElementById('ttn-mill').innerText = ord.mill;
@@ -1231,19 +1451,49 @@
       document.getElementById('ttn-route').innerText = `${ord.location} ➔ ${ord.mill}`;
       document.getElementById('ttn-weight-val').innerText = `${ord.netTons} т`;
 
+      document.getElementById('ttn-truck').value = ord.ttn?.truck || '';
+      document.getElementById('ttn-driver').value = ord.ttn?.driver || '';
+
       document.getElementById('ttn-modal').classList.remove('hidden');
       updateIcons();
     }
 
-    function closeTtnModal() {
-      document.getElementById('ttn-modal').classList.add('hidden');
+    async function saveTtnDetails() {
+      if (!activeTtnOrderId) return;
+      const ord = ordersList.find(o => o.id === activeTtnOrderId);
+      if (!ord) return;
+
+      ord.ttn = {
+        ...ord.ttn,
+        truck: document.getElementById('ttn-truck').value.trim(),
+        driver: document.getElementById('ttn-driver').value.trim()
+      };
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('orders').update({ ttn: ord.ttn }).eq('id', ord.id);
+        } catch (err) {
+          console.warn('Update TTN error:', err);
+        }
+      }
+
+      closeTtnModal();
+      renderMillOrders('ALL');
+      alert('Данные машины и водителя сохранены для весовой!');
     }
 
+    function closeTtnModal() {
+      document.getElementById('ttn-modal').classList.add('hidden');
+      activeTtnOrderId = null;
+    }
+
+    // ================= ИНИЦИАЛИЗАЦИЯ =================
     document.addEventListener('DOMContentLoaded', () => {
       updateIcons();
-      fetchRealMills();
       initTelegramUser();
       fetchLiveWeather();
+      fetchRealMills();
+      fetchOrders();
     });
   </script>
 </body>
