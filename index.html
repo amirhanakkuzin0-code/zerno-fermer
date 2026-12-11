@@ -1052,7 +1052,50 @@
       updateIcons();
     }
 
-    // ================= ЗИМНЯЯ / ЖИВАЯ ПОГОДА =================
+    // ================= OPEN-METEO ПОГОДА =================
+    function getWeatherCodeLabel(code, temp, snowfall, prec) {
+      if (code === 75 || code === 86 || snowfall >= 0.5) return 'Сильный снег / метель';
+      if ([71, 73, 77, 85].includes(code) || snowfall > 0 || (prec > 0 && temp <= 0)) return 'Снег';
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code) || prec > 0) return 'Осадки';
+      if ([1, 2, 3].includes(code)) return temp < 0 ? 'Облачно, морозно' : 'Облачно';
+      if (code === 45 || code === 48) return 'Туман / изморозь';
+      return temp < 0 ? 'Ясно, морозно' : 'Ясно';
+    }
+
+    function applyWeatherUI({ temp, humidity, wind, conditionText, isSnow, isRain, isHeavySnow }) {
+      const descEl = document.getElementById('weather-desc');
+      const statusEl = document.getElementById('weather-status');
+
+      const tempFormatted = temp > 0 ? `+${temp}` : `${temp}`;
+      descEl.innerText = `🌡 ${tempFormatted}°C • Влажность: ${humidity}% • Ветер: ${wind} км/ч • ${conditionText}`;
+
+      if (isHeavySnow) {
+        setWeatherVisualState('snow-mode', 'snowflake', 'text-sky-200');
+        statusEl.className = 'inline-block bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '❄️ Метель / снегопад • Вывоз и дороги по обстановке';
+      } else if (isSnow) {
+        setWeatherVisualState('snow-mode', 'snowflake', 'text-sky-200');
+        statusEl.className = 'inline-block bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '❄️ Идёт снег • Зимнее хранение и контроль влажности';
+      } else if (isRain) {
+        setWeatherVisualState('rain-mode', 'cloud-rain', 'text-sky-300');
+        statusEl.className = 'inline-block bg-sky-500/30 text-sky-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '🌧 Осадки • Работы на открытом току ограничены';
+      } else if (temp < 0) {
+        setWeatherVisualState('clear-mode', 'snowflake', 'text-cyan-200');
+        statusEl.className = 'inline-block bg-white/15 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '❄️ Мороз без осадков • Зерно сухое на хранении';
+      } else if (humidity <= 50) {
+        setWeatherVisualState('clear-mode', 'sun', 'text-amber-300');
+        statusEl.className = 'inline-block bg-emerald-500/30 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '✅ Сухо • Благоприятно для отгрузки';
+      } else {
+        setWeatherVisualState('humid-mode', 'cloud-sun', 'text-amber-200');
+        statusEl.className = 'inline-block bg-amber-500/30 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+        statusEl.innerHTML = '⚠️ Повышенная влажность • Учитывайте рефакцию';
+      }
+    }
+
     async function fetchLiveWeather() {
       const regionKey = document.getElementById('weather-region-select').value;
       const coords = REGION_COORDINATES[regionKey] || REGION_COORDINATES.Kostanay;
@@ -1064,8 +1107,8 @@
       descEl.innerText = '⌛ Загрузка данных метеостанции...';
 
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,snowfall&timezone=auto`;
-        const response = await fetch(url);
+        const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,snowfall,weather_code&timezone=auto`;
+        const response = await fetch(omUrl);
         const data = await response.json();
 
         descEl.style.opacity = '1';
@@ -1076,40 +1119,25 @@
           const wind = Math.round(data.current.wind_speed_10m);
           const prec = data.current.precipitation || 0;
           const snowfall = data.current.snowfall || 0;
-          const isSnow = snowfall > 0 || (prec > 0 && temp <= 0);
-          const isRain = prec > 0 && !isSnow;
+          const wCode = data.current.weather_code ?? 0;
 
-          descEl.innerText = `🌡 ${temp > 0 ? '+' + temp : temp}°C • Влажность: ${humidity}% • Ветер: ${wind} км/ч`;
+          const isHeavySnow = wCode === 75 || wCode === 86 || snowfall >= 0.5;
+          const isSnow = isHeavySnow || snowfall > 0 || [71, 73, 77, 85].includes(wCode) || (prec > 0 && temp <= 0);
+          const isRain = !isSnow && (prec > 0 || [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(wCode));
+          const conditionText = getWeatherCodeLabel(wCode, temp, snowfall, prec);
 
-          if (isSnow) {
-            setWeatherVisualState('snow-mode', 'snowflake', 'text-sky-200');
-            statusEl.className = 'inline-block bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '❄️ Идёт снег • Зимнее хранение и вывоз по погоде';
-          } else if (isRain) {
-            setWeatherVisualState('rain-mode', 'cloud-rain', 'text-sky-300');
-            statusEl.className = 'inline-block bg-sky-500/30 text-sky-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '🌧 Осадки • Работы на открытом току ограничены';
-          } else if (temp < 0) {
-            setWeatherVisualState('clear-mode', 'snowflake', 'text-cyan-200');
-            statusEl.className = 'inline-block bg-white/15 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '❄️ Мороз без осадков • Зерно сухое на хранении';
-          } else if (humidity <= 50) {
-            setWeatherVisualState('clear-mode', 'sun', 'text-amber-300');
-            statusEl.className = 'inline-block bg-emerald-500/30 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '✅ Сухо • Благоприятно для отгрузки';
-          } else {
-            setWeatherVisualState('humid-mode', 'cloud-sun', 'text-amber-200');
-            statusEl.className = 'inline-block bg-amber-500/30 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '⚠️ Повышенная влажность • Учитывайте рефакцию';
-          }
+          applyWeatherUI({ temp, humidity, wind, conditionText, isSnow, isRain, isHeavySnow });
+          return;
         }
       } catch (error) {
-        descEl.style.opacity = '1';
-        setWeatherVisualState('clear-mode', 'snowflake', 'text-sky-200');
-        descEl.innerText = '🌡 -9°C • Влажность: 89% • Ветер: 11 км/ч';
-        statusEl.className = 'inline-block bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-md';
-        statusEl.innerHTML = '❄️ Мороз без осадков • Зимний режим';
+        console.warn('Weather fallback error:', error);
       }
+
+      descEl.style.opacity = '1';
+      setWeatherVisualState('clear-mode', 'snowflake', 'text-sky-200');
+      descEl.innerText = '🌡 -9°C • Влажность: 89% • Ветер: 11 км/ч • Мороз';
+      statusEl.className = 'inline-block bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-md';
+      statusEl.innerHTML = '❄️ Мороз без осадков • Зимний режим';
     }
 
     // ================= КАЛЬКУЛЯТОР РЕФАКЦИИ =================
