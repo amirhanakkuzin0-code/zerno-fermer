@@ -37,6 +37,10 @@
   </script>
 
   <style>
+    :root {
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     body {
       background-color: #f4f6f8;
       user-select: none;
@@ -44,6 +48,12 @@
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
     }
+
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -51,36 +61,35 @@
     .screen {
       display: none;
       opacity: 0;
-      transform: translateY(10px);
     }
     .screen.active {
       display: block;
-      animation: screenEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: screenSmoothIn 0.36s var(--ease-smooth) forwards;
     }
 
-    @keyframes screenEnter {
+    @keyframes screenSmoothIn {
       from {
         opacity: 0;
-        transform: translateY(10px) scale(0.992);
+        transform: translate3d(0, 8px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0);
       }
     }
 
     /* Плавное появление карточек */
     .card-enter {
-      animation: cardFadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cardSmoothUp 0.38s var(--ease-smooth) both;
     }
-    @keyframes cardFadeUp {
+    @keyframes cardSmoothUp {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translate3d(0, 10px, 0);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
 
@@ -88,7 +97,7 @@
     .modal-backdrop {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.25s var(--ease-smooth);
     }
     .modal-backdrop.is-open {
       opacity: 1;
@@ -96,100 +105,120 @@
     }
     .modal-card {
       opacity: 0;
-      transform: translateY(18px) scale(0.96);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transform: translate3d(0, 14px, 0) scale(0.98);
+      transition: transform 0.3s var(--ease-smooth), opacity 0.25s var(--ease-smooth);
     }
     .modal-backdrop.is-open .modal-card {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
-    /* Анимации погодного виджета */
+    /* Погодный виджет: спокойные, плавные анимации */
     .weather-card {
       position: relative;
       overflow: hidden;
-      transition: background 0.5s ease, box-shadow 0.3s ease;
+      transition: background 0.65s var(--ease-smooth), box-shadow 0.35s var(--ease-smooth);
     }
-    .weather-card.sunny-mode {
-      background: linear-gradient(125deg, #23632d 0%, #1b4d23 55%, #16421d 100%);
+    .weather-card.clear-mode {
+      background: linear-gradient(125deg, #23632d 0%, #1b4d23 58%, #143d1b 100%);
     }
-    .weather-card.humid-mode {
-      background: linear-gradient(125deg, #1f5c39 0%, #174336 60%, #12332e 100%);
+    .weather-card.snow-mode {
+      background: linear-gradient(125deg, #1d4ed8 0%, #1e3a8a 55%, #172554 100%);
     }
     .weather-card.rain-mode {
       background: linear-gradient(125deg, #1e3a5f 0%, #172a45 60%, #111d30 100%);
     }
-
-    .sun-anim {
-      animation: sunSpinPulse 7s linear infinite;
-      transform-origin: center;
-    }
-    @keyframes sunSpinPulse {
-      0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.08); }
-      100% { transform: rotate(360deg) scale(1); }
+    .weather-card.humid-mode {
+      background: linear-gradient(125deg, #1f5c39 0%, #184737 60%, #13362f 100%);
     }
 
-    .breeze-drift {
-      animation: breezeMove 3.6s ease-in-out infinite;
+    /* Мягкое парение иконки вместо резкого вращения */
+    .icon-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+      will-change: transform;
     }
-    @keyframes breezeMove {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(4px); }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -1.5px, 0) scale(1.04); }
     }
 
-    .rain-layer {
+    /* Мягкое свечение в углу виджета */
+    .weather-orb {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      right: -35px;
+      top: -45px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      animation: orbBreath 6s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(0.96); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 0.95; }
+    }
+
+    /* Слой снежинок (плавное падение на GPU) */
+    .snow-layer, .rain-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.5s var(--ease-smooth);
+      will-change: transform, opacity;
+    }
+    .snow-layer {
+      background-image:
+        radial-gradient(2.2px 2.2px at 15% 20%, rgba(255, 255, 255, 0.75) 50%, transparent 52%),
+        radial-gradient(1.8px 1.8px at 42% 10%, rgba(255, 255, 255, 0.55) 50%, transparent 52%),
+        radial-gradient(2.5px 2.5px at 68% 35%, rgba(255, 255, 255, 0.7) 50%, transparent 52%),
+        radial-gradient(1.6px 1.6px at 85% 15%, rgba(255, 255, 255, 0.5) 50%, transparent 52%),
+        radial-gradient(2px 2px at 28% 65%, rgba(255, 255, 255, 0.6) 50%, transparent 52%),
+        radial-gradient(2.2px 2.2px at 76% 70%, rgba(255, 255, 255, 0.65) 50%, transparent 52%);
+      background-size: 220px 110px;
+      animation: snowDrift 5.5s linear infinite;
+    }
+    .weather-card.snow-mode .snow-layer {
+      opacity: 1;
+    }
+    @keyframes snowDrift {
+      from { transform: translate3d(0, -35px, 0); }
+      to { transform: translate3d(-12px, 35px, 0); }
+    }
+
+    .rain-layer {
       background-image:
         repeating-linear-gradient(
           105deg,
-          rgba(186, 230, 253, 0.28) 0px,
-          rgba(186, 230, 253, 0.28) 1.5px,
-          transparent 1.5px,
-          transparent 18px
+          rgba(186, 230, 253, 0.22) 0px,
+          rgba(186, 230, 253, 0.22) 1.2px,
+          transparent 1.2px,
+          transparent 20px
         );
-      background-size: 140px 140px;
-      animation: rainFall 0.75s linear infinite;
+      background-size: 160px 80px;
+      animation: rainGlide 1.1s linear infinite;
     }
     .weather-card.rain-mode .rain-layer {
       opacity: 1;
     }
-    @keyframes rainFall {
-      from { background-position: 0 0; }
-      to { background-position: -36px 140px; }
-    }
-
-    .weather-glow {
-      position: absolute;
-      width: 140px;
-      height: 140px;
-      right: -30px;
-      top: -40px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0) 70%);
-      pointer-events: none;
-      animation: glowFloat 4.5s ease-in-out infinite;
-    }
-    @keyframes glowFloat {
-      0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.75; }
-      50% { transform: scale(1.15) translate(-4px, 4px); opacity: 1; }
+    @keyframes rainGlide {
+      from { transform: translate3d(0, -20px, 0); }
+      to { transform: translate3d(-6px, 20px, 0); }
     }
 
     .tap-anim {
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s var(--ease-smooth), background-color 0.22s ease, box-shadow 0.22s ease;
     }
     .tap-anim:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     select.weather-select {
-      background-color: rgba(0, 0, 0, 0.28);
+      background-color: rgba(0, 0, 0, 0.26);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       transition: background-color 0.2s ease;
     }
     select.weather-select option {
@@ -208,223 +237,240 @@
 <body class="text-gray-900 pb-24">
 
   <!-- ================= ВЕРХНЯЯ ШАПКА ================= -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 py-3 sticky top-0 z-40 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-2">
-      <div class="w-9 h-9 bg-brand-50 rounded-2xl flex items-center justify-center shadow-sm transition-transform duration-300 hover:scale-105">
-        <i data-lucide="sprout" class="w-5 h-5 text-brand-500"></i>
-      </div>
-      <div>
-        <div class="flex items-center gap-1.5">
-          <h1 class="text-sm font-extrabold text-gray-900 leading-tight">ЗЕРНО.ФЕРМЕР</h1>
-          <span id="db-status-dot" title="Статус подключения к базе" class="w-2 h-2 rounded-full bg-amber-400 transition-colors duration-300"></span>
+  <header class="bg-white/95 backdrop-blur-md border-b border-gray-100 sticky top-0 z-40 shadow-sm">
+    <div class="app-container px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-brand-50 rounded-2xl flex items-center justify-center shadow-sm">
+          <i data-lucide="sprout" class="w-5 h-5 text-brand-500"></i>
         </div>
-        <p id="header-user-badge" class="text-[10px] text-gray-400 font-medium">Костанайская область (Сарыколь / Костанай)</p>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-extrabold text-gray-900 leading-tight">ЗЕРНО.ФЕРМЕР</h1>
+            <span id="db-status-dot" title="Статус подключения к базе" class="w-2 h-2 rounded-full bg-amber-400 transition-colors duration-300"></span>
+          </div>
+          <p id="header-user-badge" class="text-[10px] text-gray-400 font-medium">Костанайская область (Сарыколь / Костанай)</p>
+        </div>
       </div>
-    </div>
 
-    <!-- Режим просмотра (демо-переключатель ролей) -->
-    <select id="role-selector" onchange="switchAppRole(this.value)" class="tap-anim bg-gray-100 text-gray-600 text-[11px] font-bold py-1.5 px-2.5 rounded-xl outline-none">
-      <option value="farmer">🌾 Фермер</option>
-      <option value="lab">🧪 Лаборант</option>
-      <option value="mill">🏭 Мельница (Весовая)</option>
-    </select>
+      <!-- Режим просмотра (демо-переключатель ролей) -->
+      <select id="role-selector" onchange="switchAppRole(this.value)" class="tap-anim bg-gray-100 text-gray-700 text-[11px] font-bold py-1.5 px-2.5 rounded-xl outline-none">
+        <option value="farmer">🌾 Фермер</option>
+        <option value="lab">🧪 Лаборант</option>
+        <option value="mill">🏭 Мельница (Весовая)</option>
+      </select>
+    </div>
   </header>
 
   <!-- ================= 1. ЭКРАН: МЕЛЬНИЦЫ, ПОГОДА И СОРТИРОВКА ================= -->
   <section id="screen-mills" class="screen active">
-    <div class="bg-white p-4 border-b border-gray-100 shadow-sm sticky top-[53px] z-30 space-y-3">
+    <div class="bg-white border-b border-gray-100 shadow-sm sticky top-[57px] z-30">
+      <div class="app-container p-4 space-y-3">
 
-      <!-- Анимированный Агро-метеовиджет Live -->
-      <div id="weather-card" class="weather-card sunny-mode text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between">
-        <div class="rain-layer"></div>
-        <div class="weather-glow"></div>
+        <!-- Анимированный Агро-метеовиджет Live -->
+        <div id="weather-card" class="weather-card clear-mode text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between">
+          <div class="snow-layer"></div>
+          <div class="rain-layer"></div>
+          <div class="weather-orb"></div>
 
-        <div class="space-y-1.5 w-full relative z-10">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span id="weather-icon-wrap" class="sun-anim inline-flex items-center justify-center">
-                <i id="weather-main-icon" data-lucide="sun" class="w-4 h-4 text-amber-300"></i>
-              </span>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-100">Агропогода Live</span>
+          <div class="space-y-1.5 w-full relative z-10">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span id="weather-icon-wrap" class="icon-float inline-flex items-center justify-center">
+                  <i id="weather-main-icon" data-lucide="snowflake" class="w-4 h-4 text-sky-200"></i>
+                </span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">Агропогода Live</span>
+              </div>
+
+              <select id="weather-region-select" onchange="fetchLiveWeather()" class="weather-select text-[11px] font-bold px-2.5 py-1 rounded-xl outline-none cursor-pointer">
+                <option value="Kostanay">📍 г. Костанай</option>
+                <option value="Sarykol">📍 Сарыкольский р-н</option>
+                <option value="Fedorovka">📍 Федоровский р-н</option>
+                <option value="Karasu">📍 Карасуский р-н</option>
+              </select>
             </div>
 
-            <select id="weather-region-select" onchange="fetchLiveWeather()" class="weather-select text-[11px] font-bold px-2.5 py-1 rounded-xl outline-none cursor-pointer">
-              <option value="Kostanay">📍 г. Костанай</option>
-              <option value="Sarykol">📍 Сарыкольский р-н</option>
-              <option value="Fedorovka">📍 Федоровский р-н</option>
-              <option value="Karasu">📍 Карасуский р-н</option>
-            </select>
-          </div>
-
-          <div id="weather-desc" class="breeze-drift text-[11px] text-white font-semibold transition-opacity duration-200">Загрузка онлайн-погоды...</div>
-          <div id="weather-status" class="inline-block bg-emerald-500/30 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300">
-            ⌛ Синхронизация с метеостанцией...
+            <div id="weather-desc" class="text-[11px] text-white font-semibold transition-opacity duration-300">Загрузка онлайн-погоды...</div>
+            <div id="weather-status" class="inline-block bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300">
+              ⌛ Синхронизация с метеостанцией...
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-gray-900">Закупка зерна</h2>
-          <p class="text-[11px] text-gray-500">Прямые цены за вычетом комиссии • Фиксация качества на току</p>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-gray-900">Закупка зерна</h2>
+            <p class="text-[11px] text-gray-500">Прямые цены за вычетом комиссии • Фиксация качества на току</p>
+          </div>
+          <button onclick="fetchRealMills()" class="tap-anim p-2 bg-brand-50 rounded-xl text-brand-500">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
         </div>
-        <button onclick="fetchRealMills()" class="tap-anim p-2 bg-brand-50 rounded-xl text-brand-500 active:rotate-180 transition-transform duration-300">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-        </button>
-      </div>
 
-      <!-- Фильтры Культур -->
-      <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
-        <button onclick="filterCrops('ALL', this)" class="tap-anim crop-btn active bg-brand-500 text-white font-semibold text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap shadow-sm">Все культуры</button>
-        <button onclick="filterCrops('Пшеница 3', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Пшеница 3 кл.</button>
-        <button onclick="filterCrops('Пшеница 4', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Пшеница 4 кл.</button>
-        <button onclick="filterCrops('Ячмень', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Ячмень</button>
-      </div>
+        <!-- Фильтры Культур -->
+        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pt-0.5">
+          <button onclick="filterCrops('ALL', this)" class="tap-anim crop-btn active bg-brand-500 text-white font-semibold text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap shadow-sm">Все культуры</button>
+          <button onclick="filterCrops('Пшеница 3', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Пшеница 3 кл.</button>
+          <button onclick="filterCrops('Пшеница 4', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Пшеница 4 кл.</button>
+          <button onclick="filterCrops('Ячмень', this)" class="tap-anim crop-btn bg-gray-100 text-gray-600 font-medium text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">Ячмень</button>
+        </div>
 
-      <!-- Сортировка -->
-      <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pt-1 border-t border-gray-100">
-        <button onclick="sortMills('price', this)" class="tap-anim sort-btn active bg-gray-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
-          💰 Самые дорогие
-        </button>
-        <button onclick="sortMills('distance', this)" class="tap-anim sort-btn bg-gray-100 text-gray-600 text-[10px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
-          📍 Ближе к району
-        </button>
-        <button onclick="sortMills('speed', this)" class="tap-anim sort-btn bg-gray-100 text-gray-600 text-[10px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
-          ⚡ Без очереди
-        </button>
+        <!-- Сортировка -->
+        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pt-1 border-t border-gray-100">
+          <button onclick="sortMills('price', this)" class="tap-anim sort-btn active bg-gray-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+            💰 Самые дорогие
+          </button>
+          <button onclick="sortMills('distance', this)" class="tap-anim sort-btn bg-gray-100 text-gray-600 text-[10px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+            📍 Ближе к району
+          </button>
+          <button onclick="sortMills('speed', this)" class="tap-anim sort-btn bg-gray-100 text-gray-600 text-[10px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+            ⚡ Без очереди
+          </button>
+        </div>
       </div>
     </div>
 
-    <div id="mills-list" class="p-4 space-y-3">
-      <div class="text-center text-gray-400 py-8 text-sm animate-pulse">Загрузка мельниц из базы данных...</div>
+    <div class="app-container">
+      <div id="mills-list" class="p-4 space-y-3">
+        <div class="text-center text-gray-400 py-8 text-sm">Загрузка мельниц из базы данных...</div>
+      </div>
     </div>
   </section>
 
   <!-- ================= 2. ЭКРАН: ВЫЗОВ ЛАБОРАТОРИИ И КАЛЬКУЛЯТОР ================= -->
-  <section id="screen-lab-request" class="screen p-4 bg-white min-h-[calc(100vh-60px)]">
-    <button onclick="goToScreen('screen-mills')" class="tap-anim text-gray-400 hover:text-gray-700 mb-4 flex items-center gap-1 text-sm font-medium">
-      <i data-lucide="arrow-left" class="w-4 h-4"></i> Назад к мельницам
-    </button>
+  <section id="screen-lab-request" class="screen bg-white min-h-[calc(100vh-60px)]">
+    <div class="app-container p-4">
+      <button onclick="goToScreen('screen-mills')" class="tap-anim text-gray-400 hover:text-gray-700 mb-4 flex items-center gap-1 text-sm font-medium">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Назад к мельницам
+      </button>
 
-    <h2 class="text-xl font-bold text-gray-900 mb-1">Заявка на экспресс-анализ</h2>
-    <p class="text-xs text-gray-500 mb-4">Лаборант выезжает на ток (мин. партия от 50 т)</p>
+      <h2 class="text-xl font-bold text-gray-900 mb-1">Заявка на экспресс-анализ</h2>
+      <p class="text-xs text-gray-500 mb-4">Лаборант выезжает на ток (мин. партия от 50 т)</p>
 
-    <div class="bg-brand-50 border border-brand-500/20 rounded-2xl p-4 mb-4 transition-all duration-300">
-      <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (Белый расчет / ЭСФ)</div>
-      <div id="selected-mill-title" class="text-base font-bold text-gray-900">ТОО «Аруана-2010»</div>
-      <div id="selected-crop-title" class="text-xs text-gray-600 font-medium">Пшеница 3 класс • 92 000 ₸/т</div>
+      <div class="bg-brand-50 border border-brand-500/20 rounded-2xl p-4 mb-4">
+        <div class="text-[10px] font-bold text-brand-500 uppercase tracking-wider mb-1">Выбранный покупатель (Белый расчет / ЭСФ)</div>
+        <div id="selected-mill-title" class="text-base font-bold text-gray-900">ТОО «Аруана-2010»</div>
+        <div id="selected-crop-title" class="text-xs text-gray-600 font-medium">Пшеница 3 класс • 92 000 ₸/т</div>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Данные фермера</span>
+            <button type="button" onclick="requestTelegramContact()" id="share-contact-btn" class="tap-anim text-[11px] font-bold text-brand-500 bg-brand-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
+              <i data-lucide="phone-call" class="w-3 h-3"></i> Поделиться контактом
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Название хозяйства / ФИО</label>
+            <input type="text" id="farmer-name-input" placeholder="КХ «Тимирязевское»" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500 transition-colors">
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Номер телефона</label>
+            <input type="tel" id="farmer-phone-input" placeholder="+7 (705) 000-00-00" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500 transition-colors">
+          </div>
+        </div>
+
+        <!-- Блок объема -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Объём партии (тонн)</label>
+          <div class="grid grid-cols-4 gap-2 mb-2">
+            <button type="button" onclick="setVolume(30)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">30 т</button>
+            <button type="button" onclick="setVolume(60)" class="tap-anim vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500">60 т</button>
+            <button type="button" onclick="setVolume(120)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">120 т</button>
+            <button type="button" onclick="setVolume(300)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">300 т</button>
+          </div>
+          <input type="number" id="volume-input" value="60" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-bold text-gray-900 outline-none focus:bg-white focus:border-brand-500 transition-all">
+        </div>
+
+        <!-- Влажность и сорность -->
+        <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
+          <div>
+            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Влажность партии (%)</label>
+            <input type="number" step="0.1" id="ref-moisture" value="14.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none focus:border-brand-500 transition-colors">
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Сорность партии (%)</label>
+            <input type="number" step="0.1" id="ref-trash" value="2.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none focus:border-brand-500 transition-colors">
+          </div>
+        </div>
+
+        <!-- Расчет сделки -->
+        <div class="bg-gray-900 text-white rounded-2xl p-4 space-y-2 shadow-lg">
+          <div class="text-xs text-gray-400 font-medium">Предварительный расчёт сделки:</div>
+          <div class="flex justify-between items-center text-xs text-gray-300 pb-1 border-b border-gray-800">
+            <span>Зачётный вес с усушкой:</span>
+            <span id="calc-net-tons" class="font-bold text-white">60 т</span>
+          </div>
+          <div class="flex justify-between items-center text-sm pt-1">
+            <span class="text-gray-300">Выплата фермеру:</span>
+            <span id="calc-farmer-payout" class="font-extrabold text-emerald-400 text-base">5 520 000 ₸</span>
+          </div>
+          <div class="text-[10px] text-amber-400 font-medium pt-1">⚠️ Рефакция учтена (база: влаж 14%, сор 2%)</div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Локация тока или поля</label>
+            <button type="button" onclick="getGPSLocation()" class="tap-anim text-xs font-bold text-brand-500 flex items-center gap-1">
+              <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> По GPS
+            </button>
+          </div>
+          <input type="text" id="location-input" value="с. Тимирязевка, Ток №1" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-semibold text-gray-900 outline-none focus:bg-white focus:border-brand-500 transition-all">
+        </div>
+      </div>
+
+      <button id="submit-request-btn" onclick="submitLabRequest()" class="tap-anim w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
+        <i data-lucide="navigation" class="w-5 h-5"></i> Подтвердить заявку и зафиксировать условия
+      </button>
     </div>
-
-    <div class="space-y-4 mb-6">
-      <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-3">
-        <div class="flex justify-between items-center">
-          <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">Данные фермера</span>
-          <button type="button" onclick="requestTelegramContact()" id="share-contact-btn" class="tap-anim text-[11px] font-bold text-brand-500 bg-brand-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
-            <i data-lucide="phone-call" class="w-3 h-3"></i> Поделиться контактом
-          </button>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Название хозяйства / ФИО</label>
-          <input type="text" id="farmer-name-input" placeholder="КХ «Тимирязевское»" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500 transition-colors">
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-semibold text-gray-400 uppercase mb-1">Номер телефона</label>
-          <input type="tel" id="farmer-phone-input" placeholder="+7 (705) 000-00-00" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white text-xs font-bold outline-none focus:border-brand-500 transition-colors">
-        </div>
-      </div>
-
-      <!-- Блок объема -->
-      <div>
-        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Объём партии (тонн)</label>
-        <div class="grid grid-cols-4 gap-2 mb-2">
-          <button type="button" onclick="setVolume(30)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">30 т</button>
-          <button type="button" onclick="setVolume(60)" class="tap-anim vol-btn border-2 border-brand-500 bg-brand-50 py-2 rounded-xl text-xs font-bold text-brand-500">60 т</button>
-          <button type="button" onclick="setVolume(120)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">120 т</button>
-          <button type="button" onclick="setVolume(300)" class="tap-anim vol-btn border border-gray-200 py-2 rounded-xl text-xs font-bold text-gray-700">300 т</button>
-        </div>
-        <input type="number" id="volume-input" value="60" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-bold text-gray-900 outline-none focus:bg-white focus:border-brand-500 transition-all">
-      </div>
-
-      <!-- Влажность и сорность -->
-      <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-200">
-        <div>
-          <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Влажность партии (%)</label>
-          <input type="number" step="0.1" id="ref-moisture" value="14.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none focus:border-brand-500 transition-colors">
-        </div>
-        <div>
-          <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Сорность партии (%)</label>
-          <input type="number" step="0.1" id="ref-trash" value="2.0" oninput="calculateRefractionDeal()" class="w-full border border-gray-200 p-2.5 rounded-xl text-xs font-bold bg-white outline-none focus:border-brand-500 transition-colors">
-        </div>
-      </div>
-
-      <!-- Расчет сделки -->
-      <div class="bg-gray-900 text-white rounded-2xl p-4 space-y-2 shadow-lg">
-        <div class="text-xs text-gray-400 font-medium">Предварительный расчёт сделки:</div>
-        <div class="flex justify-between items-center text-xs text-gray-300 pb-1 border-b border-gray-800">
-          <span>Зачётный вес с усушкой:</span>
-          <span id="calc-net-tons" class="font-bold text-white transition-all">60 т</span>
-        </div>
-        <div class="flex justify-between items-center text-sm pt-1">
-          <span class="text-gray-300">Выплата фермеру:</span>
-          <span id="calc-farmer-payout" class="font-extrabold text-emerald-400 text-base transition-all">5 520 000 ₸</span>
-        </div>
-        <div class="text-[10px] text-amber-400 font-medium pt-1">⚠️ Рефакция учтена (база: влаж 14%, сор 2%)</div>
-      </div>
-
-      <div>
-        <div class="flex justify-between items-center mb-2">
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider">Локация тока или поля</label>
-          <button type="button" onclick="getGPSLocation()" class="tap-anim text-xs font-bold text-brand-500 flex items-center gap-1">
-            <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> По GPS
-          </button>
-        </div>
-        <input type="text" id="location-input" value="с. Тимирязевка, Ток №1" class="w-full border border-gray-200 rounded-2xl px-4 py-3 bg-gray-50 font-semibold text-gray-900 outline-none focus:bg-white focus:border-brand-500 transition-all">
-      </div>
-    </div>
-
-    <button id="submit-request-btn" onclick="submitLabRequest()" class="tap-anim w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
-      <i data-lucide="navigation" class="w-5 h-5"></i> Подтвердить заявку и зафиксировать условия
-    </button>
   </section>
 
   <!-- ================= 3. ЭКРАН: СПИСОК ЗАЯВОК ================= -->
   <section id="screen-orders" class="screen">
-    <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30 flex justify-between items-center">
-      <div>
-        <h2 class="text-xl font-bold text-gray-900">Мои заявки</h2>
-        <p class="text-xs text-gray-500">Акты отбора проб и цифровые паспорта партий</p>
+    <div class="bg-white border-b border-gray-100 sticky top-[57px] z-30">
+      <div class="app-container p-4 flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Мои заявки</h2>
+          <p class="text-xs text-gray-500">Акты отбора проб и цифровые паспорта партий</p>
+        </div>
+        <button onclick="fetchOrders()" class="tap-anim p-2 bg-gray-100 rounded-xl text-gray-600">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
       </div>
-      <button onclick="fetchOrders()" class="tap-anim p-2 bg-gray-100 rounded-xl text-gray-600 active:rotate-180 transition-transform duration-300">
-        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-      </button>
     </div>
 
-    <div id="farmer-orders-list" class="p-4 space-y-3"></div>
+    <div class="app-container">
+      <div id="farmer-orders-list" class="p-4 space-y-3"></div>
+    </div>
   </section>
 
   <!-- ================= 4. ЭКРАН ЛАБОРАНТА ================= -->
   <section id="screen-lab-panel" class="screen">
-    <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30 space-y-2">
-      <div class="flex justify-between items-center">
-        <div>
-          <h2 class="text-lg font-bold text-gray-900">🧪 Панель Лаборанта</h2>
-          <p class="text-xs text-gray-500">Фиксация органолептики и запаха на току</p>
+    <div class="bg-white border-b border-gray-100 sticky top-[57px] z-30">
+      <div class="app-container p-4 space-y-2">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">🧪 Панель Лаборанта</h2>
+            <p class="text-xs text-gray-500">Фиксация органолептики и запаха на току</p>
+          </div>
+          <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> На линии
+          </span>
         </div>
-        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> На линии
-        </span>
-      </div>
 
-      <div class="flex gap-2 pt-1">
-        <button onclick="filterLabOrders('ALL', this)" class="tap-anim lab-filter-btn active bg-gray-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Все</button>
-        <button onclick="filterLabOrders('PENDING', this)" class="tap-anim lab-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">В работе</button>
-        <button onclick="filterLabOrders('COMPLETED', this)" class="tap-anim lab-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Завершенные</button>
+        <div class="flex gap-2 pt-1">
+          <button onclick="filterLabOrders('ALL', this)" class="tap-anim lab-filter-btn active bg-gray-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Все</button>
+          <button onclick="filterLabOrders('PENDING', this)" class="tap-anim lab-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">В работе</button>
+          <button onclick="filterLabOrders('COMPLETED', this)" class="tap-anim lab-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Завершенные</button>
+        </div>
       </div>
     </div>
 
-    <div id="lab-orders-list" class="p-4 space-y-3"></div>
+    <div class="app-container">
+      <div id="lab-orders-list" class="p-4 space-y-3"></div>
+    </div>
 
     <!-- Модалка лаборанта -->
     <div id="lab-modal" class="modal-backdrop fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
@@ -456,7 +502,6 @@
           </div>
         </div>
 
-        <!-- Защита от полыни -->
         <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl space-y-2">
           <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
             <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700"></i> Проверка на органолептику и запах
@@ -488,25 +533,29 @@
 
   <!-- ================= 5. ЭКРАН: ВЕСОВАЯ МЕЛЬНИЦЫ ================= -->
   <section id="screen-mill-panel" class="screen">
-    <div class="bg-white p-4 border-b border-gray-100 sticky top-[53px] z-30 space-y-2">
-      <div class="flex justify-between items-center">
-        <div>
-          <h2 class="text-lg font-bold text-gray-900">🏭 Весовая Мельницы</h2>
-          <p class="text-xs text-gray-500">Приемка по цифровому паспорту и фиксированной цене</p>
+    <div class="bg-white border-b border-gray-100 sticky top-[57px] z-30">
+      <div class="app-container p-4 space-y-2">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900">🏭 Весовая Мельницы</h2>
+            <p class="text-xs text-gray-500">Приемка по цифровому паспорту и фиксированной цене</p>
+          </div>
+          <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> КПП Весовая
+          </span>
         </div>
-        <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span> КПП Весовая
-        </span>
-      </div>
 
-      <div class="flex gap-2 pt-1">
-        <button onclick="filterMillOrders('ALL', this)" class="tap-anim mill-filter-btn active bg-gray-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Все машины</button>
-        <button onclick="filterMillOrders('READY', this)" class="tap-anim mill-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Ожидаем на весовой</button>
-        <button onclick="filterMillOrders('PAID', this)" class="tap-anim mill-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Оплачено / Сдано</button>
+        <div class="flex gap-2 pt-1">
+          <button onclick="filterMillOrders('ALL', this)" class="tap-anim mill-filter-btn active bg-gray-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Все машины</button>
+          <button onclick="filterMillOrders('READY', this)" class="tap-anim mill-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Ожидаем на весовой</button>
+          <button onclick="filterMillOrders('PAID', this)" class="tap-anim mill-filter-btn bg-gray-100 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-xl">Оплачено / Сдано</button>
+        </div>
       </div>
     </div>
 
-    <div id="mill-orders-list" class="p-4 space-y-3"></div>
+    <div class="app-container">
+      <div id="mill-orders-list" class="p-4 space-y-3"></div>
+    </div>
 
     <!-- Модалка весовой -->
     <div id="mill-modal" class="modal-backdrop fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-sm p-4 overflow-y-auto">
@@ -530,7 +579,7 @@
           </div>
           <div class="flex justify-between text-gray-900 text-sm font-extrabold pt-1">
             <span>Итого к выплате:</span>
-            <span id="mill-modal-total" class="text-emerald-600 transition-all">5 409 600 ₸</span>
+            <span id="mill-modal-total" class="text-emerald-600">5 409 600 ₸</span>
           </div>
         </div>
 
@@ -763,16 +812,18 @@
   </div>
 
   <!-- ================= BOTTOM NAVIGATION BAR ================= -->
-  <nav id="bottom-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200 h-16 flex items-center justify-around z-40 px-2 shadow-lg">
-    <button onclick="goToScreen('screen-mills')" id="nav-btn-mills" class="tap-anim nav-btn flex flex-col items-center gap-0.5 text-brand-500">
-      <i data-lucide="building-2" class="w-5 h-5 transition-transform duration-200"></i>
-      <span class="text-[10px] font-bold">Мельницы</span>
-    </button>
+  <nav id="bottom-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200 h-16 z-40 shadow-lg">
+    <div class="app-container h-full flex items-center justify-around px-2">
+      <button onclick="goToScreen('screen-mills')" id="nav-btn-mills" class="tap-anim nav-btn flex flex-col items-center gap-0.5 text-brand-500">
+        <i data-lucide="building-2" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Мельницы</span>
+      </button>
 
-    <button onclick="goToScreen('screen-orders')" id="nav-btn-orders" class="tap-anim nav-btn flex flex-col items-center gap-0.5 text-gray-400">
-      <i data-lucide="clipboard-list" class="w-5 h-5 transition-transform duration-200"></i>
-      <span class="text-[10px] font-medium">Заявки</span>
-    </button>
+      <button onclick="goToScreen('screen-orders')" id="nav-btn-orders" class="tap-anim nav-btn flex flex-col items-center gap-0.5 text-gray-400">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Заявки</span>
+      </button>
+    </div>
   </nav>
 
   <!-- JavaScript Логика -->
@@ -883,7 +934,7 @@
       setTimeout(() => {
         el.classList.add('hidden');
         if (typeof onDone === 'function') onDone();
-      }, 220);
+      }, 240);
     }
 
     function setDbStatus(isOnline) {
@@ -900,15 +951,15 @@
       const iconWrap = document.getElementById('weather-icon-wrap');
       if (!card || !iconWrap) return;
 
-      card.classList.remove('sunny-mode', 'humid-mode', 'rain-mode');
+      card.classList.remove('clear-mode', 'snow-mode', 'rain-mode', 'humid-mode');
       card.classList.add(mode);
 
-      iconWrap.className = mode === 'rain-mode' ? 'breeze-drift inline-flex items-center justify-center' : 'sun-anim inline-flex items-center justify-center';
+      iconWrap.className = 'icon-float inline-flex items-center justify-center';
       iconWrap.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${iconColorClass}"></i>`;
       updateIcons();
     }
 
-    // ================= АНИМИРОВАННАЯ ПОГОДА =================
+    // ================= ЗИМНЯЯ / ЖИВАЯ ПОГОДА =================
     async function fetchLiveWeather() {
       const regionKey = document.getElementById('weather-region-select').value;
       const coords = REGION_COORDINATES[regionKey] || REGION_COORDINATES.Kostanay;
@@ -920,7 +971,7 @@
       descEl.innerText = '⌛ Загрузка данных метеостанции...';
 
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&timezone=auto`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,snowfall&timezone=auto`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -931,29 +982,40 @@
           const humidity = Math.round(data.current.relative_humidity_2m);
           const wind = Math.round(data.current.wind_speed_10m);
           const prec = data.current.precipitation || 0;
+          const snowfall = data.current.snowfall || 0;
+          const isSnow = snowfall > 0 || (prec > 0 && temp <= 0);
+          const isRain = prec > 0 && !isSnow;
 
           descEl.innerText = `🌡 ${temp > 0 ? '+' + temp : temp}°C • Влажность: ${humidity}% • Ветер: ${wind} км/ч`;
 
-          if (prec > 0) {
+          if (isSnow) {
+            setWeatherVisualState('snow-mode', 'snowflake', 'text-sky-200');
+            statusEl.className = 'inline-block bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+            statusEl.innerHTML = '❄️ Идёт снег • Зимнее хранение и вывоз по погоде';
+          } else if (isRain) {
             setWeatherVisualState('rain-mode', 'cloud-rain', 'text-sky-300');
             statusEl.className = 'inline-block bg-sky-500/30 text-sky-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '🌧 Осадки! Работы на току ограничены';
+            statusEl.innerHTML = '🌧 Осадки • Работы на открытом току ограничены';
+          } else if (temp < 0) {
+            setWeatherVisualState('clear-mode', 'snowflake', 'text-cyan-200');
+            statusEl.className = 'inline-block bg-white/15 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+            statusEl.innerHTML = '❄️ Мороз без осадков • Зерно сухое на хранении';
           } else if (humidity <= 50) {
-            setWeatherVisualState('sunny-mode', 'sun', 'text-amber-300');
-            statusEl.className = 'inline-block bg-emerald-500/30 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
-            statusEl.innerHTML = '✅ Идеально для уборки и отгрузки';
+            setWeatherVisualState('clear-mode', 'sun', 'text-amber-300');
+            statusEl.className = 'inline-block bg-emerald-500/30 text-emerald-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+            statusEl.innerHTML = '✅ Сухо • Благоприятно для отгрузки';
           } else {
             setWeatherVisualState('humid-mode', 'cloud-sun', 'text-amber-200');
-            statusEl.className = 'inline-block bg-amber-500/30 text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-md animate-pulse';
-            statusEl.innerHTML = '⚠️ Умеренная влажность: учитывайте рефакцию';
+            statusEl.className = 'inline-block bg-amber-500/30 text-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-md transition-all duration-300';
+            statusEl.innerHTML = '⚠️ Повышенная влажность • Учитывайте рефакцию';
           }
         }
       } catch (error) {
         descEl.style.opacity = '1';
-        setWeatherVisualState('sunny-mode', 'sun', 'text-amber-300');
-        descEl.innerText = '🌡 +20°C • Влажность воздуха: 48%';
-        statusEl.className = 'inline-block bg-emerald-500/30 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-md';
-        statusEl.innerHTML = '✅ Данные погоды активны';
+        setWeatherVisualState('clear-mode', 'snowflake', 'text-sky-200');
+        descEl.innerText = '🌡 -9°C • Влажность: 89% • Ветер: 11 км/ч';
+        statusEl.className = 'inline-block bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-md';
+        statusEl.innerHTML = '❄️ Мороз без осадков • Зимний режим';
       }
     }
 
@@ -1069,7 +1131,7 @@
     // ================= ЗАГРУЗКА МЕЛЬНИЦ (SUPABASE + FALLBACK) =================
     async function fetchRealMills() {
       const container = document.getElementById('mills-list');
-      container.innerHTML = `<div class="text-center text-gray-400 py-8 text-sm animate-pulse">Загрузка мельниц из базы данных...</div>`;
+      container.innerHTML = `<div class="text-center text-gray-400 py-8 text-sm">Загрузка мельниц из базы данных...</div>`;
 
       if (supabaseClient) {
         try {
@@ -1165,7 +1227,7 @@
         const isUp = mill.trendType === 'up';
         const trendBadgeClass = isUp ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600';
         const trendIcon = isUp ? 'trending-up' : 'trending-down';
-        const delay = Math.min(idx * 45, 220);
+        const delay = Math.min(idx * 40, 180);
 
         return `
           <div style="animation-delay:${delay}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3 hover:shadow-md transition-shadow duration-200">
@@ -1228,13 +1290,26 @@
       const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
       const areaPath = `${linePath} L300,100 L0,100 Z`;
 
-      document.getElementById('svg-line').setAttribute('d', linePath);
+      const lineEl = document.getElementById('svg-line');
+      lineEl.setAttribute('d', linePath);
       document.getElementById('svg-area').setAttribute('d', areaPath);
       document.getElementById('svg-dots').innerHTML = points
         .map(p => `<circle cx="${p.x}" cy="${p.y}" r="4"></circle>`)
         .join('');
 
       openModal('chart-modal');
+
+      // Плавная прорисовка линии графика
+      requestAnimationFrame(() => {
+        const len = lineEl.getTotalLength ? lineEl.getTotalLength() : 400;
+        lineEl.style.transition = 'none';
+        lineEl.style.strokeDasharray = `${len}`;
+        lineEl.style.strokeDashoffset = `${len}`;
+        requestAnimationFrame(() => {
+          lineEl.style.transition = 'stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+          lineEl.style.strokeDashoffset = '0';
+        });
+      });
     }
 
     function closeChartModal() {
@@ -1379,7 +1454,7 @@
         }
 
         return `
-          <div style="animation-delay:${Math.min(idx * 45, 220)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
+          <div style="animation-delay:${Math.min(idx * 40, 180)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
             <div class="flex justify-between items-center">
               <span class="font-bold text-sm text-gray-900">Заявка #${ord.id}</span>
               <span class="${badgeStyle} text-[10px] font-bold px-2.5 py-1 rounded-full">${ord.statusText}</span>
@@ -1415,7 +1490,7 @@
           : `<div class="text-[11px] text-brand-600 font-semibold bg-brand-50 p-2 rounded-xl text-center">✅ Паспорт подписан и передан на весовую</div>`;
 
         return `
-          <div style="animation-delay:${Math.min(idx * 45, 220)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
+          <div style="animation-delay:${Math.min(idx * 40, 180)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="font-extrabold text-sm text-gray-900">#${ord.id}</h3>
@@ -1512,7 +1587,7 @@
           : `<button onclick="openMillModal('${ord.id}')" class="tap-anim w-full bg-brand-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Взвесить и закрыть по фиксированной цене</button>`;
 
         return `
-          <div style="animation-delay:${Math.min(idx * 45, 220)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
+          <div style="animation-delay:${Math.min(idx * 40, 180)}ms" class="card-enter bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="font-extrabold text-sm text-gray-900">Заявка #${ord.id} (${ord.mill})</h3>
